@@ -1,90 +1,414 @@
 # Central parameters for the Adaptive Wireless Network for Smart Industry.
-# Values are sourced from the named project diagrams (D1-D9) or roadmap PDF;
-# where they disagree, the diagram is authoritative and a CONFLICT note records it.
+# Maram's Packet Tracer plan governs topology and addressing; diagrams govern
+# geometry and decision flowcharts; the roadmap PDF follows those sources.
 
 factory:
+  coordinate_origin_m:
+    x: 0 # Source: diagram D2; lower-left factory corner.
+    y: 0 # Source: diagram D2; lower-left factory corner.
   dimensions_m:
     length: 120 # Source: diagram D2.
     width: 80 # Source: diagram D2.
   zones:
     production:
       length_m: 60 # Source: diagram D2.
-      access_point: AP1 # Source: diagrams D1-D2.
-      equipment_count: 22 # Source: diagrams D2-D3.
+      access_point: AP-PROD # CHANGED from AP1 - source: Maram's document (renaming).
+      equipment_count: 22 # Source: Maram's document.
     stockage:
       length_m: 40 # Source: diagram D2.
-      access_point: AP2 # Source: diagrams D1-D2.
-      equipment_count: 14 # Source: diagram D2.
+      access_point: AP-STOCK # CHANGED from AP2 - source: Maram's document (renaming).
+      equipment_count: 14 # Source: Maram's document.
     supervision:
       length_m: 20 # Source: diagram D2.
-      access_point: AP3 # Source: diagrams D1-D2.
-      equipment_count: 14 # Source: diagram D2.
+      access_point: AP-SUP # CHANGED from AP3 - source: Maram's document (renaming).
+      equipment_count: 14 # Source: Maram's document.
   access_points:
     count: 3 # Source: diagrams D1-D2.
     radius_m:
-      AP1: 35 # Source: diagram D2.
-      AP2: 35 # Source: diagram D2.
-      AP3: 25 # Source: diagram D2.
+      AP-PROD: 35 # CHANGED from AP1 key - source: diagram D2; renamed by Maram's document.
+      AP-STOCK: 35 # CHANGED from AP2 key - source: diagram D2; renamed by Maram's document.
+      AP-SUP: 25 # CHANGED from AP3 key - source: diagram D2; renamed by Maram's document.
     overlap_ap1_ap2_m: 20 # Source: diagram D2.
-    channels: [1, 6, 11] # Source: diagrams D1-D3.
-    ssid: USINE-WIFI # Source: diagrams D2-D3.
+    channels: [1, 6, 11] # Source: Maram's document.
+    # CHANGED from the single USINE-WIFI SSID - source: Maram's document.
+    ssids:
+      AP-PROD: INDUSTRIE-PROD # Source: Maram's document.
+      AP-STOCK: INDUSTRIE-STOCK # Source: Maram's document.
+      AP-SUP: INDUSTRIE-SUP # Source: Maram's document.
   iot_gateways:
     count: 2 # Source: diagram D1.
     technologies: [Zigbee, BLE, LoRaWAN] # Source: diagram D1.
-  # CONFLICT: PDF C.1/C.4 describes four zones and a backup AP; diagrams D1-D2
-  # define three zones and three APs. Use the diagram's factory layout.
+  # CONFLICT: The roadmap PDF describes four zones and a backup AP; Maram's
+  # model and D1-D2 use three zones and three APs. Use Maram's topology.
 
 equipment:
-  total: 50 # Source: diagrams D1-D2.
+  total: 50 # Source: Maram's document.
   counts:
-    iot_sensors: 24 # Source: diagram D1.
-    machines: 6 # Source: diagram D1.
-    agv: 4 # Source: diagram D1.
-    cameras: 4 # Source: diagram D1.
-    technician_terminals: 8 # Source: diagram D1.
-    servers: 2 # Source: diagram D1.
-    iot_gateways: 2 # Source: diagram D1; gateways are included in the total.
+    iot_sensors: 24 # Source: Maram's document.
+    machines: 6 # Source: Maram's document.
+    agv: 4 # Source: Maram's document.
+    cameras: 4 # Source: Maram's document.
+    technician_terminals: 8 # Source: Maram's document.
+    servers: 2 # Source: Maram's document.
+    iot_gateways: 2 # Source: Maram's document; gateways are included in the total.
   by_zone:
-    production: 22 # Source: diagram D2.
-    stockage: 14 # Source: diagram D2.
-    supervision: 14 # Source: diagram D2.
+    production: 22 # Source: Maram's document.
+    stockage: 14 # Source: Maram's document.
+    supervision: 14 # Source: Maram's document.
+  zone_type_counts:
+    production:
+      iot_sensors: 12 # CHANGED from 11 - source: Maram's document.
+      machines: 4 # CHANGED from 3 - source: Maram's document.
+      agv: 2 # Source: Maram's document.
+      cameras: 2 # Source: Maram's document.
+      technician_terminals: 2 # CHANGED from 4 - source: Maram's document.
+      servers: 0 # Source: Maram's document.
+      iot_gateways: 0 # Source: Maram's document.
+    stockage:
+      iot_sensors: 8 # Source: Maram's document.
+      machines: 2 # Source: Maram's document.
+      agv: 2 # CHANGED from 1 - source: Maram's document.
+      cameras: 1 # Source: Maram's document.
+      technician_terminals: 1 # CHANGED from 2 - source: Maram's document.
+      servers: 0 # Source: Maram's document.
+      iot_gateways: 0 # Source: Maram's document.
+    supervision:
+      iot_sensors: 4 # CHANGED from 5 - source: Maram's document.
+      machines: 0 # CHANGED from 1 - source: Maram's document.
+      agv: 0 # CHANGED from 1 - source: Maram's document.
+      cameras: 1 # Source: Maram's document.
+      technician_terminals: 5 # CHANGED from 2 - source: Maram's document.
+      servers: 2 # Source: Maram's document.
+      iot_gateways: 2 # Source: Maram's document.
+  wifi_clients_per_ap:
+    AP-PROD:
+      total: 10 # Source: Maram's document.
+      by_type:
+        machines: 4 # Source: Maram's document.
+        agv: 2 # Source: Maram's document.
+        cameras: 2 # Source: Maram's document.
+        technician_terminals: 2 # Source: Maram's document.
+    AP-STOCK:
+      total: 6 # Source: Maram's document.
+      by_type:
+        machines: 2 # Source: Maram's document.
+        agv: 2 # Source: Maram's document.
+        cameras: 1 # Source: Maram's document.
+        technician_terminals: 1 # Source: Maram's document.
+    AP-SUP:
+      total: 6 # Source: Maram's document.
+      by_type:
+        cameras: 1 # Source: Maram's document.
+        technician_terminals: 5 # Source: Maram's document.
+  mobile_ids:
+    - PROD-AGV-01 # Source: Maram's document.
+    - PROD-AGV-02 # Source: Maram's document.
+    - STOCK-AGV-01 # Source: Maram's document.
+    - STOCK-AGV-02 # Source: Maram's document.
+  naming_convention:
+    machine: ZONE-MACH-nn # Source: Maram's document.
+    agv: ZONE-AGV-nn # Source: Maram's document.
+    camera: ZONE-CAM-nn # Source: Maram's document.
+    terminal: ZONE-TERM-nn # Source: Maram's document.
+    sensor: ZONE-SENS-nn # Source: Maram's document.
+    server: SRV-nn # Source: Maram's document.
+    iot_gateway: GW-IOT-n # Source: Maram's document.
+    access_point: AP-ZONE # Source: Maram's document.
+    zone_codes: [PROD, STOCK, SUP] # Source: Maram's document.
+    counter: restarts_at_01_in_each_zone # Source: Maram's document.
+
+catalogue:
+  seed: 42 # Source: requested generator seed.
+  wifi_devices_in_stockage: 6 # Source: Maram's AP-STOCK failure scenario.
+  gateway_ids: [GW-IOT-1, GW-IOT-2] # CHANGED from [GW-IOT1, GW-IOT2] - source: Maram's document.
+  id_prefixes:
+    sensor: ZONE-SENS # CHANGED from SENSOR - source: Maram's document.
+    machine: ZONE-MACH # CHANGED from MACHINE - source: Maram's document.
+    agv: ZONE-AGV # CHANGED from AGV - source: Maram's document.
+    camera: ZONE-CAM # CHANGED from CAMERA - source: Maram's document.
+    terminal: ZONE-TERM # CHANGED from TERMINAL - source: Maram's document.
+  inventory_count_keys:
+    sensor: iot_sensors
+    machine: machines
+    agv: agv
+    camera: cameras
+    terminal: technician_terminals
+    server: servers
+    iot_gateway: iot_gateways
+  # Source: diagram D2; symbol centers mapped to the configured factory bounds.
+  # Lists pair successive device IDs with the corresponding D2 symbol centers.
+  positions_m:
+    production:
+      sensor:
+        - [22.81, 8.78]
+        - [45.87, 8.78]
+        - [52.87, 20.88]
+        - [14.84, 32.91]
+        - [22.81, 32.91]
+        - [45.87, 47.02]
+        - [14.84, 59.06]
+        - [37.84, 59.06]
+        - [45.87, 59.06]
+        - [6.8, 71.15]
+        - [37.84, 71.15]
+        - [45.87, 71.15]
+      machine:
+        - [22.78, 47.06]
+        - [6.77, 8.81]
+        - [37.81, 20.91]
+        - [52.84, 59.09]
+      agv:
+        - [14.81, 20.69]
+        - [52.84, 8.59]
+      camera:
+        - [37.81, 47.06]
+        - [52.84, 71.19]
+      terminal:
+        - [22.78, 20.91]
+        - [6.77, 32.94]
+      server: []
+      iot_gateway: []
+    stockage:
+      sensor:
+        - [67.9, 8.78]
+        - [75.87, 8.78]
+        - [75.87, 20.88]
+        - [83.91, 20.88]
+        - [67.9, 32.91]
+        - [75.87, 59.06]
+        - [83.91, 59.06]
+        - [91.94, 71.15]
+      machine:
+        - [91.91, 8.81]
+        - [91.91, 20.91]
+      agv:
+        - [83.88, 8.59]
+        - [91.91, 58.87]
+      camera:
+        - [83.88, 71.19]
+      terminal:
+        - [91.91, 32.94]
+      server: []
+      iot_gateway: []
+    supervision:
+      sensor:
+        - [104.45, 13.46]
+        - [115.46, 30.7]
+        - [115.46, 48.0]
+        - [104.45, 65.3]
+      machine: []
+      agv: []
+      camera:
+        - [115.43, 4.85]
+      terminal:
+        - [104.42, 4.84]
+        - [104.42, 22.08]
+        - [104.42, 30.73]
+        - [115.43, 56.68]
+        - [115.43, 73.98]
+      server:
+        - [104.42, 48.03]
+        - [104.42, 56.68]
+      iot_gateway:
+        - [115.46, 13.46]
+        - [115.46, 65.3]
+  profiles:
+    sensor:
+      alimentation: pile
+      debit_kbps: [0.1, 0.99] # Source: request; under 1 kbps.
+      latence_ms: null # No latency range specified for sensors.
+      frequence_s: [10, 60] # Source: request.
+      mobilite: fixe
+      criticite: 2 # Source: request.
+      mode_acces: gateway
+      vlan: iot # Source: Maram's VLAN 40.
+    machine:
+      alimentation: secteur
+      debit_kbps: [100, 2000] # Source: request.
+      latence_ms: [1, 99] # Source: request; integer values below 100 ms.
+      frequence_s: null # No reporting interval specified for machines.
+      mobilite: fixe
+      criticite: 4 # Source: request.
+      mode_acces: wifi
+      vlan: zone_specific # CHANGED from wifi - source: Maram's AP port and zone VLAN assignments.
+      vlan_by_zone: {production: 10, stockage: 20, supervision: 30} # Source: Maram's document.
+    agv:
+      alimentation: pile
+      debit_kbps: [1000, 10000] # Source: request; 1-10 Mbps.
+      latence_ms: [1, 49] # Source: request; integer values below 50 ms.
+      frequence_s: null # No reporting interval specified for AGVs.
+      mobilite: tres_mobile
+      criticite: 4 # Source: request.
+      mode_acces: wifi
+      vlan: zone_specific # CHANGED from wifi - source: Maram's AP port and zone VLAN assignments.
+      vlan_by_zone: {production: 10, stockage: 20, supervision: 30} # Source: Maram's document.
+    camera:
+      alimentation: secteur
+      debit_kbps: [2000, 8000] # Source: request; 2-8 Mbps.
+      latence_ms: null # No latency range specified for cameras.
+      frequence_s: null # Continuous video is not a periodic reporting interval.
+      mobilite: fixe
+      criticite: 2 # Source: request.
+      mode_acces: wifi
+      vlan: zone_specific # CHANGED from wifi - source: Maram's AP port and zone VLAN assignments.
+      vlan_by_zone: {production: 10, stockage: 20, supervision: 30} # Source: Maram's document.
+    terminal:
+      alimentation: pile
+      debit_kbps: [1000, 20000] # Source: request; 1-20 Mbps.
+      latence_ms: null # No latency range specified for terminals.
+      frequence_s: null # No reporting interval specified for terminals.
+      mobilite: mobile
+      criticite: 3 # Source: request.
+      mode_acces: wifi
+      vlan: zone_specific # CHANGED from wifi - source: Maram's AP port and zone VLAN assignments.
+      vlan_by_zone: {production: 10, stockage: 20, supervision: 30} # Source: Maram's document.
+    server:
+      alimentation: secteur
+      debit_kbps: null # No server rate specified in the request.
+      latence_ms: null # No server latency specified in the request.
+      frequence_s: null # No server reporting interval specified in the request.
+      mobilite: fixe
+      criticite: 5 # Assumed high criticality for infrastructure.
+      mode_acces: filaire
+      vlan: supervision
+    iot_gateway:
+      alimentation: secteur
+      debit_kbps: null # No gateway rate specified in the request.
+      latence_ms: null # No gateway latency specified in the request.
+      frequence_s: null # No gateway reporting interval specified in the request.
+      mobilite: fixe
+      criticite: 4 # Assumed criticality for infrastructure.
+      mode_acces: filaire
+      vlan: iot
+  alarm_capable_sensors: 6 # Source: requested catalogue assumption.
+  alarm_sensor_criticality: 5 # Source: requested catalogue assumption.
 
 network:
   devices:
-    router:
-      name: R1 # Source: diagram D3.
-      model: Cisco 2911 # Source: diagram D3.
-    switch:
-      name: SW1 # Source: diagram D3.
-      model: Cisco 2960 # Source: diagram D3.
+    core:
+      name: SW-CORE # Source: Maram's document.
+      model: Layer 3 switch # Source: Maram's document.
+      functions: [inter_vlan_routing, dhcp] # Source: Maram's document.
+      port_name_pattern: GigabitEthernet1/0/x # Source: Maram's document.
     servers:
       supervision:
-        name: SRV-SUPERV # Source: diagram D3.
-        host_octet: 10 # Source: diagram D3.
+        name: SRV-01 # CHANGED from SRV-SUPERV - source: Maram's document.
+        role: monitoring # Source: Maram's document.
+        ip_address: 192.168.30.10 # Source: Maram's document.
+        gateway: 192.168.30.1 # Source: Maram's document.
+        switch_port: Gi1/0/6 # Source: Maram's document.
+        vlan: 30 # Source: Maram's document.
       data:
-        name: SRV-DATA # Source: diagram D3.
-        host_octet: 11 # Source: diagram D3.
+        name: SRV-02 # CHANGED from SRV-DATA - source: Maram's document.
+        ip_address: 192.168.30.11 # Source: Maram's document.
+        gateway: 192.168.30.1 # Source: Maram's document.
+        switch_port: Gi1/0/7 # Source: Maram's document.
+        vlan: 30 # Source: Maram's document.
   vlans:
-    wifi:
-      id: 10 # Source: diagram D3.
-      name: WIFI_USINE # Source: diagram D3.
-      subnet: 192.168.10.0/24 # Source: diagram D3.
+    production:
+      id: 10 # CHANGED from WIFI_USINE VLAN 10 - source: Maram's document.
+      name: PRODUCTION # Source: Maram's document.
+      subnet: 192.168.10.0/24 # Source: Maram's document.
+      gateway: 192.168.10.1 # Source: Maram's document.
+      dhcp_range: .21-.254 # Source: Maram's document.
+      excluded: .1-.20 # Source: Maram's document.
+    stockage:
+      id: 20 # CHANGED from IOT VLAN 20 - source: Maram's document.
+      name: STOCKAGE # Source: Maram's document.
+      subnet: 192.168.20.0/24 # Source: Maram's document.
+      gateway: 192.168.20.1 # Source: Maram's document.
+      dhcp_range: .21-.254 # Source: Maram's document.
+      excluded: .1-.20 # Source: Maram's document.
     iot:
-      id: 20 # Source: diagram D3.
-      name: IOT # Source: diagram D3.
-      subnet: 192.168.20.0/24 # Source: diagram D3.
+      id: 40 # CHANGED from VLAN 20 - source: Maram's document.
+      name: IOT # Source: Maram's document.
+      subnet: 192.168.40.0/24 # Source: Maram's document.
+      gateway: 192.168.40.1 # Source: Maram's document.
+      dhcp_range: .21-.254 # Source: Maram's document.
+      excluded: .1-.20 # Source: Maram's document.
     supervision:
-      id: 30 # Source: diagram D3.
-      name: SUPERVISION # Source: diagram D3.
-      subnet: 192.168.30.0/24 # Source: diagram D3.
-  # CONFLICT: PDF C.3 proposes VLANs 10/20/30/40/50/60/99/100 by device type;
-  # diagram D3 groups the network as WIFI_USINE/IOT/SUPERVISION on VLANs 10/20/30.
-  # CONFLICT: PDF C.3 proposes multiple per-device SSIDs; diagram D3 uses
-  # USINE-WIFI. Follow the diagram's single SSID and VLAN plan.
+      id: 30 # Source: Maram's document.
+      name: SUPERVISION # Source: Maram's document.
+      subnet: 192.168.30.0/24 # Source: Maram's document.
+      gateway: 192.168.30.1 # Source: Maram's document.
+      dhcp_range: .21-.254 # Source: Maram's document.
+      excluded: .1-.20 # Source: Maram's document.
+    admin:
+      id: 99 # Source: Maram's document.
+      name: ADMIN # Source: Maram's document.
+      subnet: 192.168.99.0/24 # Source: Maram's document.
+      gateway: 192.168.99.1 # Source: Maram's document.
+      dhcp_range: none # Source: Maram's document; interface inactive.
+      excluded: .1-.20 # Source: Maram's document.
+      active: false # Source: Maram's document.
+  dns: 192.168.30.10 # Source: Maram's document.
+  switch_ports:
+    - {port: Gi1/0/1, device: AP-PROD, device_port: "Port 0", vlan: 10} # Source: Maram's document.
+    - {port: Gi1/0/2, device: AP-STOCK, device_port: "Port 0", vlan: 20} # Source: Maram's document.
+    - {port: Gi1/0/3, device: AP-SUP, device_port: "Port 0", vlan: 30} # Source: Maram's document.
+    - {port: Gi1/0/4, device: GW-IOT-1, device_port: "Port 0", vlan: 40} # Source: Maram's document.
+    - {port: Gi1/0/5, device: GW-IOT-2, device_port: "Port 0", vlan: 40} # Source: Maram's document.
+    - {port: Gi1/0/6, device: SRV-01, device_port: FastEthernet0, vlan: 30} # Source: Maram's document.
+    - {port: Gi1/0/7, device: SRV-02, device_port: FastEthernet0, vlan: 30} # Source: Maram's document.
+  wifi:
+    security:
+      authentication: WPA2-PSK # Source: Maram's document.
+      encryption: AES # Source: Maram's document.
+    access_points:
+      AP-PROD:
+        zone: production # Source: Maram's document.
+        ssid: INDUSTRIE-PROD # Source: Maram's document.
+        channel: 1 # Source: Maram's document.
+        vlan: 10 # Source: Maram's document.
+        switch_port: Gi1/0/1 # Source: Maram's document.
+        initial_clients: 10 # Source: Maram's document.
+        device_model: Access Point-PT # Source: Maram's document.
+        ip_address: none # Source: Maram's document.
+      AP-STOCK:
+        zone: stockage # Source: Maram's document.
+        ssid: INDUSTRIE-STOCK # Source: Maram's document.
+        channel: 6 # Source: Maram's document.
+        vlan: 20 # Source: Maram's document.
+        switch_port: Gi1/0/2 # Source: Maram's document.
+        initial_clients: 6 # Source: Maram's document.
+        device_model: Access Point-PT # Source: Maram's document.
+        ip_address: none # Source: Maram's document.
+      AP-SUP:
+        zone: supervision # Source: Maram's document.
+        ssid: INDUSTRIE-SUP # Source: Maram's document.
+        channel: 11 # Source: Maram's document.
+        vlan: 30 # Source: Maram's document.
+        switch_port: Gi1/0/3 # Source: Maram's document.
+        initial_clients: 6 # Source: Maram's document.
+        device_model: Access Point-PT # Source: Maram's document.
+        ip_address: none # Source: Maram's document.
+    iot_gateways:
+      GW-IOT-1:
+        ssid: IOT-GW1 # Source: Maram's document.
+        channel: 3 # Source: Maram's document.
+        attached_sensors: 12 # Source: Maram's document.
+        sensor_ids: PROD-SENS-01 to PROD-SENS-12 # Source: Maram's document.
+        vlan: 40 # Source: Maram's document.
+        switch_port: Gi1/0/4 # Source: Maram's document.
+        device_model: Access Point-PT # Source: Maram's document.
+        ip_address: none # Source: Maram's document.
+      GW-IOT-2:
+        ssid: IOT-GW2 # Source: Maram's document.
+        channel: 9 # Source: Maram's document.
+        attached_sensors: 12 # Source: Maram's document.
+        sensor_ids: STOCK-SENS-01 to STOCK-SENS-08, SUP-SENS-01 to SUP-SENS-04 # Source: Maram's document.
+        vlan: 40 # Source: Maram's document.
+        switch_port: Gi1/0/5 # Source: Maram's document.
+        device_model: Access Point-PT # Source: Maram's document.
+        ip_address: none # Source: Maram's document.
+  # CONFLICT: D3 shows R1 + SW1 + ACL; superseded by SW-CORE in Maram's model,
+  # to validate with Maram. D3's old SSID/VLAN labels are likewise superseded.
 
 monitoring_period_s: 10 # Source: diagrams D5-D6 and D8.
 
 f1:
+  overload_clients_per_ap: 8 # Source: Maram's document; marked to confirm on Python side.
+  clients_max_per_ap: 10 # PROPOSED - derived so that 8 clients = 80 % congestion; confirm with Maram and my supervisor.
   load_thresholds:
     attention: 0.60 # Source: diagrams D5-D6.
     congestion: 0.80 # Source: diagrams D5-D6.
@@ -117,15 +441,16 @@ f2:
   # diagram D7 explicitly divides the weighted 1-5 notes by 5 * sum(importance).
 
 f3:
-  failures_to_declare: 3 # Source: diagrams D5 and D8.
-  probe_period_s: 10 # Source: diagrams D5 and D8.
-  mttd_target_s: 30 # Source: diagram D8 (three failed 10-second probes).
+  failures_to_declare: 2 # CHANGED from 3 - source: selected alternative to meet Maram's <15 s requirement.
+  probe_period_s: 5 # CHANGED from 10 - source: selected alternative to meet Maram's <15 s requirement.
+  mttd_target_s: 15 # CHANGED from 30 - source: Maram's document requires detection in less than 15 s.
+  # 2 x 5 s = 10 s, below the 15 s target. The requested 3 x 4 s = 12 s
+  # is another viable plan; 3 x 5 s = 15 s does not meet a strict <15 s target.
+  # CONFLICT: D8 specifies 10 s probes and 3 consecutive failures (<30 s);
+  # selected 2 x 5 s probes override that timing to meet Maram's requirement.
   alternative_ap_rssi_min_dbm: -75 # Source: diagram D8.
   alternative_ap_load_max: 0.85 # Source: diagram D8.
   mttr_target_s: 60 # Source: PDF H.1 KPI target.
-  # CONFLICT: PDF D.3 suggests probes every 5 s and about 15 s detection;
-  # diagram D8 specifies 10 s probes and declares failure after three consecutive
-  # failures (under 30 s). The diagram values are selected.
 
 f4:
   classes:
@@ -170,19 +495,19 @@ kpi_targets:
   f2_agreement_percent: 100 # Source: PDF H.1.
   f2_profiles: 8 # Source: PDF H.1.
   alarm_delivery_percent: 100 # Source: diagrams D9 and PDF H.1.
-  mttd_target_s: 30 # Source: diagram D8; see F3 conflict note.
+  mttd_target_s: 15 # CHANGED from 30 - source: Maram's document; see F3 conflict note.
   mttr_target_s: 60 # Source: PDF H.1.
 
 scenarios:
   S1:
-    access_point: AP1 # Source: diagram D6.
-    load_before_percent: 55 # Source: diagram D6 scenario requested here.
-    load_after_video_starts_percent: 88 # Source: diagram D6 scenario requested here.
-    video_sources:
-      cameras: 2 # Source: diagram D6.
-      technician_terminals: 2 # Source: diagram D6.
-    # CONFLICT: PDF H.1 gives AP-PROD at about 95% with 25 clients; diagram D6
-    # gives 55% rising to 88% when two cameras and two terminals start video.
+    initial_clients: {AP-PROD: 10, AP-STOCK: 6, AP-SUP: 6} # Source: Maram's document.
+    overload_threshold_clients_per_ap: 8 # Source: Maram's document; confirm on Python side.
+    # CONFLICT: Maram's initial state already puts AP-PROD at 100 % of clients_max, so the 55 % starting point no longer exists
+    # Previous D6 S1 trigger, retained as an alternative:
+    # access_point: AP1
+    # load_before_percent: 55
+    # load_after_video_starts_percent: 88
+    # video_sources: {cameras: 2, technician_terminals: 2}
   S2:
     device: battery_temperature_sensor # Source: diagram D7.
     distance_m: 120 # Source: diagram D7.
@@ -191,10 +516,12 @@ scenarios:
     # CONFLICT: PDF C.2 gives a general sensor reporting interval of 10-60 s;
     # diagram D7's battery-powered example reports every 5 minutes.
   S3:
-    failed_access_point: AP2 # Source: diagram D8.
-    # CONFLICT: PDF H.1 names AP-PROD as the failed AP; diagram D8 names AP2.
+    failed_access_point: AP-STOCK # CHANGED from AP2 - source: Maram's document.
+    failed_switch_port: Gi1/0/2 # Source: Maram's document.
+    affected_wifi_clients: 6 # Source: Maram's document.
   S4:
     failure: link_to_servers # Source: PDF H.1.
+    # TO CONFIRM with Maram: which link is cut (proposal: Gi1/0/6 to SRV-01)
   S5:
     condition: alarm_during_camera_video_on_saturated_link # Source: diagram D9.
     # CONFLICT: PDF H.1 labels S5 as forced congestion without the same explicit

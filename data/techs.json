@@ -1,0 +1,232 @@
+{
+  "Wi-Fi": {
+    "portee": {
+      "note": 3,
+      "justification": "Quelques dizaines de mètres en intérieur pour le Wi-Fi classique; HaLow peut atteindre environ 1 km, mais aucune variante n'est spécifiée pour le projet.",
+      "source": ["Fiche Wi-Fi W1: https://www.wi-fi.org/wi-fi-macphy"]
+    },
+    "debit": {
+      "note": 5,
+      "justification": "Le Wi-Fi 7 propose des canaux de 320 MHz en 6 GHz; le débit réel est partagé entre les clients d'un point d'accès.",
+      "source": ["Fiche Wi-Fi W1: https://www.wi-fi.org/wi-fi-macphy"]
+    },
+    "energie": {
+      "note": 1,
+      "justification": "La consommation reste élevée face à Zigbee, BLE et LoRaWAN, même si TWT et WMM Power Save peuvent améliorer l'autonomie.",
+      "source": [
+        "Fiche Wi-Fi W1: https://www.wi-fi.org/wi-fi-macphy",
+        "Fiche Wi-Fi W3: https://www.wi-fi.org/faq/how-much-battery-life-improvement-does-wmm-power-save-provide"
+      ]
+    },
+    "mobilite": {
+      "note": 5,
+      "justification": "Le roaming entre points d'accès permet à des robots ou drones de rester connectés en déplacement.",
+      "source": ["Fiche Wi-Fi W2: https://www.wi-fi.org/news-events/newsroom/wi-fi-delivers-strong-iot-advantage"]
+    },
+    "latence": {
+      "note": 4,
+      "justification": "OFDMA aide à réduire la latence, mais la fiche ne relève pas de garantie déterministe pour le Wi-Fi actuel.",
+      "source": ["Fiche Wi-Fi W1: https://www.wi-fi.org/wi-fi-macphy"]
+    },
+    "frequence": {
+      "note": 5,
+      "justification": "Le Wi-Fi prend en charge les flux continus à haut débit et les échanges rares planifiés via TWT.",
+      "source": ["Fiche Wi-Fi W1: https://www.wi-fi.org/wi-fi-macphy"]
+    },
+    "fiabilite": {
+      "note": 3,
+      "justification": "Le Wi-Fi 6 gère de nombreux appareils, mais le spectre partagé et les objectifs d'amélioration du Wi-Fi 8 signalent des limites.",
+      "source": [
+        "Fiche Wi-Fi W1: https://www.wi-fi.org/wi-fi-macphy",
+        "Fiche Wi-Fi W2: https://www.wi-fi.org/news-events/newsroom/wi-fi-delivers-strong-iot-advantage"
+      ]
+    }
+  },
+  "Zigbee": {
+    "portee": {
+      "note": 3,
+      "justification": "Le maillage étend la couverture saut après saut; des amplificateurs et les variantes Sub-GHz peuvent l'étendre davantage.",
+      "source": [
+        "Fiche Zigbee Z1: https://csa-iot.org/all-solutions/zigbee/",
+        "Fiche Zigbee Z2: https://docs.silabs.com/zigbee/8.2.2/zigbee-fundamentals/01-overview",
+        "Fiche Zigbee Z3: https://csa-iot.org/newsroom/the-connectivity-standards-alliance-announces-zigbee-4-0-and-suzi-empowering-the-next-generation-of-secure-interoperable-iot-devices/"
+      ]
+    },
+    "debit": {
+      "note": 1,
+      "justification": "Le débit radio atteint 250 kbit/s en 2,4 GHz et est inférieur en Sub-GHz; le débit soutenable est plus faible.",
+      "source": ["Fiche Zigbee Z2: https://docs.silabs.com/zigbee/8.2.2/zigbee-fundamentals/01-overview"]
+    },
+    "energie": {
+      "note": 4,
+      "justification": "Des appareils peuvent fonctionner plusieurs années sur piles AA; Zigbee 4.0 ajoute des mécanismes d'économie d'énergie.",
+      "source": [
+        "Fiche Zigbee Z2: https://docs.silabs.com/zigbee/8.2.2/zigbee-fundamentals/01-overview",
+        "Fiche Zigbee Z3: https://csa-iot.org/newsroom/the-connectivity-standards-alliance-announces-zigbee-4-0-and-suzi-empowering-the-next-generation-of-secure-interoperable-iot-devices/"
+      ]
+    },
+    "mobilite": {
+      "note": 2,
+      "justification": "Le réseau maillé est auto-organisé, mais les sources ne décrivent pas le déplacement d'un équipement entre points d'accès.",
+      "source": [
+        "Fiche Zigbee Z1: https://csa-iot.org/all-solutions/zigbee/",
+        "Fiche Zigbee Z2: https://docs.silabs.com/zigbee/8.2.2/zigbee-fundamentals/01-overview"
+      ]
+    },
+    "latence": {
+      "note": 3,
+      "justification": "Les sources ouvertes de la fiche ne donnent pas de valeur de latence; la note indicative du PDF est conservée.",
+      "source": ["Fiche Zigbee Z2: https://docs.silabs.com/zigbee/8.2.2/zigbee-fundamentals/01-overview"]
+    },
+    "frequence": {
+      "note": 3,
+      "justification": "Zigbee convient à la surveillance et au contrôle par petits messages périodiques ou événementiels.",
+      "source": ["Fiche Zigbee Z2: https://docs.silabs.com/zigbee/8.2.2/zigbee-fundamentals/01-overview"]
+    },
+    "fiabilite": {
+      "note": 4,
+      "justification": "Le maillage auto-réparateur, les accusés de réception et les reprises renforcent la fiabilité.",
+      "source": [
+        "Fiche Zigbee Z1: https://csa-iot.org/all-solutions/zigbee/",
+        "Fiche Zigbee Z2: https://docs.silabs.com/zigbee/8.2.2/zigbee-fundamentals/01-overview",
+        "Fiche Zigbee Z3: https://csa-iot.org/newsroom/the-connectivity-standards-alliance-announces-zigbee-4-0-and-suzi-empowering-the-next-generation-of-secure-interoperable-iot-devices/"
+      ]
+    }
+  },
+  "BLE": {
+    "portee": {
+      "note": 2,
+      "justification": "La portée varie de moins d'un mètre à plus d'un kilomètre selon le PHY; la note de départ correspond à un PHY standard, non au PHY codé.",
+      "source": ["Fiche BLE B2: https://www.bluetooth.com/learn-about-bluetooth/key-attributes/range/"]
+    },
+    "debit": {
+      "note": 2,
+      "justification": "Le BLE propose des débits de 125 kbit/s à 2 Mbit/s; le débit maximal reste limité face au Wi-Fi.",
+      "source": ["Fiche BLE B1: https://www.bluetooth.com/learn-about-bluetooth/topology-options/"]
+    },
+    "energie": {
+      "note": 5,
+      "justification": "Le BLE est adapté aux capteurs et étiquettes alimentés par batterie lorsque l'autonomie est importante.",
+      "source": ["Fiche BLE B4: https://www.bluetooth.com/industrial-manufacturing-market-blueprint/"]
+    },
+    "mobilite": {
+      "note": 3,
+      "justification": "Les usages cités comprennent des badges, objets portés et outils mobiles de technicien.",
+      "source": ["Fiche BLE B4: https://www.bluetooth.com/industrial-manufacturing-market-blueprint/"]
+    },
+    "latence": {
+      "note": 4,
+      "justification": "L'établissement de connexion peut prendre moins de 6 ms, sans garantie de latence déterministe.",
+      "source": [
+        "Fiche BLE B1: https://www.bluetooth.com/learn-about-bluetooth/topology-options/",
+        "Fiche BLE B4: https://www.bluetooth.com/industrial-manufacturing-market-blueprint/"
+      ]
+    },
+    "frequence": {
+      "note": 4,
+      "justification": "Le BLE est optimisé pour des transmissions en courtes rafales, y compris des échanges fréquents.",
+      "source": ["Fiche BLE B1: https://www.bluetooth.com/learn-about-bluetooth/topology-options/"]
+    },
+    "fiabilite": {
+      "note": 3,
+      "justification": "Le BLE partage la bande 2,4 GHz avec le Wi-Fi et IEEE 802.15.4; des collisions sont possibles malgré les techniques de réduction des interférences.",
+      "source": [
+        "Fiche BLE B3: https://www.bluetooth.com/learn-about-bluetooth/key-attributes/reliability/",
+        "Fiche BLE B4: https://www.bluetooth.com/industrial-manufacturing-market-blueprint/"
+      ]
+    }
+  },
+  "LoRaWAN": {
+    "portee": {
+      "note": 5,
+      "justification": "La LoRa Alliance annonce jusqu'à 15 km en zone rurale et une bonne pénétration en intérieur profond.",
+      "source": [
+        "Fiche LoRaWAN L1: https://lora-alliance.org/about-lorawan/",
+        "Fiche LoRaWAN L3: https://lora-alliance.org/wp-content/uploads/2020/11/what-is-lorawan.pdf"
+      ]
+    },
+    "debit": {
+      "note": 1,
+      "justification": "Les débits cités sont faibles, de quelques centaines de bit/s à 15,6 kbit/s en débit brut dans les paramètres récents.",
+      "source": [
+        "Fiche LoRaWAN L3: https://lora-alliance.org/wp-content/uploads/2020/11/what-is-lorawan.pdf",
+        "Fiche LoRaWAN L4: https://lora-alliance.org/lora-alliance-press-release/lora-alliance-updates-lorawan-regional-parameters-to-improve-smart-city-building-homes-industrial-and-logistics-iot-performance/"
+      ]
+    },
+    "energie": {
+      "note": 5,
+      "justification": "La LoRa Alliance annonce plus de 10 ans d'autonomie sur pile; l'émission asynchrone contribue à réduire la consommation.",
+      "source": [
+        "Fiche LoRaWAN L1: https://lora-alliance.org/about-lorawan/",
+        "Fiche LoRaWAN L3: https://lora-alliance.org/wp-content/uploads/2020/11/what-is-lorawan.pdf",
+        "Fiche LoRaWAN L4: https://lora-alliance.org/lora-alliance-press-release/lora-alliance-updates-lorawan-regional-parameters-to-improve-smart-city-building-homes-industrial-and-logistics-iot-performance/"
+      ]
+    },
+    "mobilite": {
+      "note": 2,
+      "justification": "La mobilité est un objectif et un handover de passerelle n'est pas requis; la source décrivant ce mécanisme date de 2015, donc la note initiale reste à confirmer.",
+      "source": [
+        "Fiche LoRaWAN L1: https://lora-alliance.org/about-lorawan/",
+        "Fiche LoRaWAN L3: https://lora-alliance.org/wp-content/uploads/2020/11/what-is-lorawan.pdf"
+      ]
+    },
+    "latence": {
+      "note": 1,
+      "justification": "En classe A, un message descendant n'est possible qu'après une émission du capteur; la fiche ne donne pas de valeur de latence chiffrée.",
+      "source": ["Fiche LoRaWAN L3: https://lora-alliance.org/wp-content/uploads/2020/11/what-is-lorawan.pdf"]
+    },
+    "frequence": {
+      "note": 1,
+      "justification": "La fiche décrit quelques petits messages par heure et rappelle les limites réglementaires de temps d'émission.",
+      "source": ["Fiche LoRaWAN L3: https://lora-alliance.org/wp-content/uploads/2020/11/what-is-lorawan.pdf"]
+    },
+    "fiabilite": {
+      "note": 3,
+      "justification": "L'étalement de spectre et la réception multi-passerelles aident, mais la bande sans licence reste partagée.",
+      "source": [
+        "Fiche LoRaWAN L1: https://lora-alliance.org/about-lorawan/",
+        "Fiche LoRaWAN L3: https://lora-alliance.org/wp-content/uploads/2020/11/what-is-lorawan.pdf"
+      ]
+    }
+  },
+  "4G/5G": {
+    "portee": {
+      "note": 5,
+      "justification": "La couverture dépend du réseau opérateur ou privé; le NB-IoT peut fonctionner avec une perte de couplage maximale de 164 dB.",
+      "source": ["Fiche 4G/5G C1: https://www.3gpp.org/ftp/information/presentations/presentations_2019/Poster_v5.pdf"]
+    },
+    "debit": {
+      "note": 4,
+      "justification": "Le LTE-M offre environ 10 kbit/s à 1 Mbit/s, tandis que le NR permet des débits plus élevés.",
+      "source": ["Fiche 4G/5G C1: https://www.3gpp.org/ftp/information/presentations/presentations_2019/Poster_v5.pdf"]
+    },
+    "energie": {
+      "note": 1,
+      "justification": "LTE-M et NB-IoT visent une longue autonomie, mais ce sont des profils IoT spécifiques; la note générique du PDF est conservée faute de profil cellulaire choisi.",
+      "source": ["Fiche 4G/5G C1: https://www.3gpp.org/ftp/information/presentations/presentations_2019/Poster_v5.pdf"]
+    },
+    "mobilite": {
+      "note": 5,
+      "justification": "Le réseau cellulaire prend en charge la mobilité; LTE-M a reçu des améliorations spécifiques de mobilité.",
+      "source": ["Fiche 4G/5G C1: https://www.3gpp.org/ftp/information/presentations/presentations_2019/Poster_v5.pdf"]
+    },
+    "latence": {
+      "note": 3,
+      "justification": "La 5G TSC peut fournir une latence bornée, mais cette capacité spécialisée dépend du déploiement; la note générique du PDF est conservée.",
+      "source": ["Fiche 4G/5G C3: https://3gpp.org/technologies/tsn-v-lan"]
+    },
+    "frequence": {
+      "note": 5,
+      "justification": "La Release 17 décrit le trafic périodique déterministe; les profils LPWA prennent aussi en charge des envois peu fréquents.",
+      "source": [
+        "Fiche 4G/5G C1: https://www.3gpp.org/ftp/information/presentations/presentations_2019/Poster_v5.pdf",
+        "Fiche 4G/5G C2: https://www.3gpp.org/news-events/3gpp-news/ind-5g"
+      ]
+    },
+    "fiabilite": {
+      "note": 5,
+      "justification": "La 5G TSC vise une communication à haute fiabilité et disponibilité; des réseaux privés peuvent être dédiés à l'usine.",
+      "source": ["Fiche 4G/5G C3: https://3gpp.org/technologies/tsn-v-lan"]
+    }
+  }
+}

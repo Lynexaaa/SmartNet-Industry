@@ -5,7 +5,11 @@ __pycache__/
 # Ignore documentation images
 /docs/*.png
 /docs/*.pdf
+# Ignore Markdown files in fiches
+/fiches/*.md
 # Virtual environments
+# Ignore Markdown files in docs/fiches
+/docs/fiches/*.md
 .venv/
 venv/
 ENV/

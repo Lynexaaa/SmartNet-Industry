@@ -1,0 +1,24 @@
+# Catalogue assumptions
+
+- Six of the 24 sensors are modeled as alarm-capable; these six have criticality
+  5, while the other sensors have criticality 2. This is a project assumption,
+  not a count shown in D2.
+- Per-zone device types and positions follow the symbols in diagram D2. Symbol
+  centers were mapped proportionally into the factory's 120 m x 80 m coordinate
+  frame; they are fixed, not random. The six Wi-Fi devices in stockage also
+  match D2 and the AP2-failure scenario.
+- The two logical gateways and both servers are placed in supervision. Sensors
+  refer to the logical gateways in round-robin order; this models gateway
+  attachment, not physical radio coverage.
+- The configured seed controls only sampled profile attributes such as rates
+  and latency. Coordinates come from the D2 symbol layout.
+- Sensor rates are sampled from 0.1 to 0.99 kbps to honor the under-1-kbps
+  requirement. Machine and AGV latency samples use integer millisecond values
+  below their respective limits.
+- Fields without a specified numeric range (for example sensor latency,
+  camera latency, and terminal reporting interval) are left blank in the CSV
+  rather than presented as measured values.
+- Fixed infrastructure and cameras use secteur power; sensors, AGVs, and
+  technician terminals use pile power. Servers are assigned criticality 5 and
+  gateways criticality 4 because their criticality is not specified in the
+  project parameters.
