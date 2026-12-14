@@ -1,0 +1,201 @@
+# Central parameters for the Adaptive Wireless Network for Smart Industry.
+# Values are sourced from the named project diagrams (D1-D9) or roadmap PDF;
+# where they disagree, the diagram is authoritative and a CONFLICT note records it.
+
+factory:
+  dimensions_m:
+    length: 120 # Source: diagram D2.
+    width: 80 # Source: diagram D2.
+  zones:
+    production:
+      length_m: 60 # Source: diagram D2.
+      access_point: AP1 # Source: diagrams D1-D2.
+      equipment_count: 22 # Source: diagrams D2-D3.
+    stockage:
+      length_m: 40 # Source: diagram D2.
+      access_point: AP2 # Source: diagrams D1-D2.
+      equipment_count: 14 # Source: diagram D2.
+    supervision:
+      length_m: 20 # Source: diagram D2.
+      access_point: AP3 # Source: diagrams D1-D2.
+      equipment_count: 14 # Source: diagram D2.
+  access_points:
+    count: 3 # Source: diagrams D1-D2.
+    radius_m:
+      AP1: 35 # Source: diagram D2.
+      AP2: 35 # Source: diagram D2.
+      AP3: 25 # Source: diagram D2.
+    overlap_ap1_ap2_m: 20 # Source: diagram D2.
+    channels: [1, 6, 11] # Source: diagrams D1-D3.
+    ssid: USINE-WIFI # Source: diagrams D2-D3.
+  iot_gateways:
+    count: 2 # Source: diagram D1.
+    technologies: [Zigbee, BLE, LoRaWAN] # Source: diagram D1.
+  # CONFLICT: PDF C.1/C.4 describes four zones and a backup AP; diagrams D1-D2
+  # define three zones and three APs. Use the diagram's factory layout.
+
+equipment:
+  total: 50 # Source: diagrams D1-D2.
+  counts:
+    iot_sensors: 24 # Source: diagram D1.
+    machines: 6 # Source: diagram D1.
+    agv: 4 # Source: diagram D1.
+    cameras: 4 # Source: diagram D1.
+    technician_terminals: 8 # Source: diagram D1.
+    servers: 2 # Source: diagram D1.
+    iot_gateways: 2 # Source: diagram D1; gateways are included in the total.
+  by_zone:
+    production: 22 # Source: diagram D2.
+    stockage: 14 # Source: diagram D2.
+    supervision: 14 # Source: diagram D2.
+
+network:
+  devices:
+    router:
+      name: R1 # Source: diagram D3.
+      model: Cisco 2911 # Source: diagram D3.
+    switch:
+      name: SW1 # Source: diagram D3.
+      model: Cisco 2960 # Source: diagram D3.
+    servers:
+      supervision:
+        name: SRV-SUPERV # Source: diagram D3.
+        host_octet: 10 # Source: diagram D3.
+      data:
+        name: SRV-DATA # Source: diagram D3.
+        host_octet: 11 # Source: diagram D3.
+  vlans:
+    wifi:
+      id: 10 # Source: diagram D3.
+      name: WIFI_USINE # Source: diagram D3.
+      subnet: 192.168.10.0/24 # Source: diagram D3.
+    iot:
+      id: 20 # Source: diagram D3.
+      name: IOT # Source: diagram D3.
+      subnet: 192.168.20.0/24 # Source: diagram D3.
+    supervision:
+      id: 30 # Source: diagram D3.
+      name: SUPERVISION # Source: diagram D3.
+      subnet: 192.168.30.0/24 # Source: diagram D3.
+  # CONFLICT: PDF C.3 proposes VLANs 10/20/30/40/50/60/99/100 by device type;
+  # diagram D3 groups the network as WIFI_USINE/IOT/SUPERVISION on VLANs 10/20/30.
+  # CONFLICT: PDF C.3 proposes multiple per-device SSIDs; diagram D3 uses
+  # USINE-WIFI. Follow the diagram's single SSID and VLAN plan.
+
+monitoring_period_s: 10 # Source: diagrams D5-D6 and D8.
+
+f1:
+  load_thresholds:
+    attention: 0.60 # Source: diagrams D5-D6.
+    congestion: 0.80 # Source: diagrams D5-D6.
+    target_after_transfer: 0.70 # Source: diagram D6.
+  candidate_ap_load_max: 0.60 # Source: diagram D6.
+  rssi_min_dbm: -70 # Source: diagram D6.
+  movable_criteria:
+    critical: false # Source: diagram D6 excludes critical equipment.
+    on_mission: false # Source: diagram D6 excludes active missions.
+    minimum_time_since_last_move_s: 300 # Source: diagram D6.
+  load_weights:
+    clients: 0.25 # Proposed default, informed by metrics in diagrams D5-D6.
+    channel_use: 0.25 # Proposed default, informed by monitor metrics in D5.
+    throughput: 0.25 # Proposed default, informed by metrics in diagrams D5-D6.
+    retransmissions: 0.25 # Proposed default, informed by monitor metrics in D5.
+  # CONFLICT: PDF D.1 defines load as 0.5 clients + 0.5 throughput; the requested
+  # four-metric weights are proposed defaults. PDF also says congestion > 0.80,
+  # while diagrams D5-D6 use L >= 0.80; use the diagram threshold.
+
+f2:
+  rating_scale:
+    minimum: 1 # Source: diagram D7.
+    maximum: 5 # Source: diagram D7.
+  criticality_warning_threshold: 3 # Source: diagram D7 (criticality >= 3).
+  elimination:
+    minimum_need_satisfaction: 0.5 # Source: diagram D7; eliminate below half the need.
+    criteria: [throughput, latency, range] # Source: diagram D7.
+  score_formula: "sum(importance * note) / (5 * sum(importance))" # Source: diagram D7.
+  # CONFLICT: PDF D.2 normalizes by sum(importance) after calculating satisfaction;
+  # diagram D7 explicitly divides the weighted 1-5 notes by 5 * sum(importance).
+
+f3:
+  failures_to_declare: 3 # Source: diagrams D5 and D8.
+  probe_period_s: 10 # Source: diagrams D5 and D8.
+  mttd_target_s: 30 # Source: diagram D8 (three failed 10-second probes).
+  alternative_ap_rssi_min_dbm: -75 # Source: diagram D8.
+  alternative_ap_load_max: 0.85 # Source: diagram D8.
+  mttr_target_s: 60 # Source: PDF H.1 KPI target.
+  # CONFLICT: PDF D.3 suggests probes every 5 s and about 15 s detection;
+  # diagram D8 specifies 10 s probes and declares failure after three consecutive
+  # failures (under 30 s). The diagram values are selected.
+
+f4:
+  classes:
+    P0:
+      traffic: [alarms, security_alerts] # Source: diagram D9.
+      dscp: {name: EF, decimal: 46} # Source: diagram D9.
+      wmm: AC_VO # Source: diagram D9.
+      service: strict_cap # Source: diagram D9.
+      cap_percent: 10 # Source: diagram D9.
+    P1:
+      traffic: [machines, agv] # Source: diagram D9.
+      dscp: {name: AF41, decimal: 34} # Source: diagram D9.
+      wmm: AC_VI # Source: diagram D9.
+      reserved_percent: 35 # Source: diagram D9.
+    P2:
+      traffic: [sensors, technician_terminals] # Source: diagram D9.
+      dscp: {name: AF31, decimal: 26} # Source: diagram D9.
+      wmm: AC_BE # Source: diagram D9.
+      reserved_percent: 30 # Source: diagram D9.
+    P3:
+      traffic: [video, updates] # Source: diagram D9.
+      dscp: {name: CS1, decimal: 8} # Source: diagram D9.
+      wmm: AC_BK # Source: diagram D9.
+      allocation: remainder # Source: diagram D9.
+      normal_share_approx_percent: 25 # Source: diagram D9.
+      congestion_cap_approx_percent: 20 # Source: diagram D9.
+  alarm_camera_promotion:
+    from: P3 # Source: diagram D9.
+    to: P1 # Source: diagram D9.
+    duration_s: 600 # Source: diagram D9 (10 minutes).
+    scope: same_zone # Source: diagram D9.
+  targets:
+    p0_p1_max_latency_ms: 100 # Source: diagram D9.
+    p0_loss_target: approximately_zero # Source: diagram D9.
+  # CONFLICT: PDF D.4 instead specifies P0 strict 20%, P1 supervision AF31/30%,
+  # and P2 sensors AF21/20%. Diagram D9 specifies the classes, markings and
+  # allocations above; follow the diagram.
+
+kpi_targets:
+  maximum_ap_load_exclusive: 0.80 # Source: diagrams D6/D9 and PDF H.1.
+  jain_index_exclusive_minimum: 0.9 # Source: PDF H.1.
+  f2_agreement_percent: 100 # Source: PDF H.1.
+  f2_profiles: 8 # Source: PDF H.1.
+  alarm_delivery_percent: 100 # Source: diagrams D9 and PDF H.1.
+  mttd_target_s: 30 # Source: diagram D8; see F3 conflict note.
+  mttr_target_s: 60 # Source: PDF H.1.
+
+scenarios:
+  S1:
+    access_point: AP1 # Source: diagram D6.
+    load_before_percent: 55 # Source: diagram D6 scenario requested here.
+    load_after_video_starts_percent: 88 # Source: diagram D6 scenario requested here.
+    video_sources:
+      cameras: 2 # Source: diagram D6.
+      technician_terminals: 2 # Source: diagram D6.
+    # CONFLICT: PDF H.1 gives AP-PROD at about 95% with 25 clients; diagram D6
+    # gives 55% rising to 88% when two cameras and two terminals start video.
+  S2:
+    device: battery_temperature_sensor # Source: diagram D7.
+    distance_m: 120 # Source: diagram D7.
+    interval_s: 300 # Source: diagram D7 (one message every 5 minutes).
+    criticality: 2 # Source: diagram D7.
+    # CONFLICT: PDF C.2 gives a general sensor reporting interval of 10-60 s;
+    # diagram D7's battery-powered example reports every 5 minutes.
+  S3:
+    failed_access_point: AP2 # Source: diagram D8.
+    # CONFLICT: PDF H.1 names AP-PROD as the failed AP; diagram D8 names AP2.
+  S4:
+    failure: link_to_servers # Source: PDF H.1.
+  S5:
+    condition: alarm_during_camera_video_on_saturated_link # Source: diagram D9.
+    # CONFLICT: PDF H.1 labels S5 as forced congestion without the same explicit
+    # camera/alarm sequence; diagram D9 shows an alarm while a camera streams.
