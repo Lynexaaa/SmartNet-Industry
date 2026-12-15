@@ -428,17 +428,20 @@ f1:
     attention: 0.60 # Source: diagrams D5-D6.
     congestion: 0.80 # Source: diagrams D5-D6.
     target_after_transfer: 0.70 # Source: diagram D6.
-  candidate_ap_load_max: 0.60 # Source: diagram D6.
   rssi_min_dbm: -70 # Source: diagram D6.
   movable_criteria:
     critical: false # Source: diagram D6 excludes critical equipment.
     on_mission: false # Source: diagram D6 excludes active missions.
     minimum_time_since_last_move_s: 300 # Source: diagram D6.
+  cross_ap_transfer:
+    movable_types: [camera, terminal] # Source: user decision.
+    join_target_ssid_vlan: true # Source: user decision.
+    request_new_dhcp_address: true # Source: user decision.
   load_weights:
-    clients: 0.25 # PROPOSED default based on D5-D6 metrics.
-    channel_use: 0.25 # PROPOSED default based on D5 monitor metrics.
-    throughput: 0.25 # PROPOSED default based on D5-D6 metrics.
-    retransmissions: 0.25 # PROPOSED default based on D5 monitor metrics.
+    clients: 0.45 # PROPOSED: client count dominates the baseline load.
+    channel_use: 0.10 # PROPOSED: channel use adds a smaller radio-load signal.
+    throughput: 0.40 # PROPOSED: throughput preserves the PDF's main traffic signal.
+    retransmissions: 0.05 # PROPOSED: retransmissions add a smaller quality signal.
   # CONFLICT: PDF D.1 uses 0.5 clients + 0.5 throughput; these four weights
   # are proposed. The PDF says load > 0.80; D5-D6 say L >= 0.80. Follow D5-D6.
 

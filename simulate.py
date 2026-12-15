@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from loaders import load_catalogue, load_params, load_topologie
+from modules.f1_load import score_charge
 
 
 def _as_frame(value: Any, label: str) -> pd.DataFrame:
@@ -225,8 +226,7 @@ def _calculate_ap_state(
             mean_rssi = None
             retransmission_rate = 0.0
 
-        load = 0.5 * len(clients) / max_clients + 0.5 * throughput / capacity
-        result[ap_id] = {
+        ap_metrics = {
             "status": "up" if is_up else "down",
             "clients": clients,
             "client_count": len(clients),
@@ -235,8 +235,9 @@ def _calculate_ap_state(
             "channel_utilisation": channel_utilisation,
             "retransmission_rate": retransmission_rate,
             "mean_rssi_dbm": mean_rssi,
-            "load": load,
         }
+        ap_metrics["load"] = score_charge(ap_metrics)
+        result[ap_id] = ap_metrics
     return result
 
 
