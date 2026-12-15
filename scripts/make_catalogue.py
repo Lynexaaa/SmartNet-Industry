@@ -146,6 +146,33 @@ def _validate_distribution(params):
     if configured_wifi_clients != expected_wifi_clients:
         raise ValueError("Wi-Fi client counts must match equipment.wifi_clients_per_ap")
 
+    production_ap = factory["zones"]["production"]["access_point"]
+    stockage_ap = factory["zones"]["stockage"]["access_point"]
+    production_center = ap_positions[production_ap]
+    stockage_center = ap_positions[stockage_ap]
+    overlap_candidates = [
+        position
+        for device_type in ("camera", "terminal")
+        if profiles[device_type]["mode_acces"] == "wifi"
+        for position in positions_by_zone["production"][device_type]
+        if math.hypot(
+            position[0] - production_center[0],
+            position[1] - production_center[1],
+        )
+        <= ap_radii[production_ap]
+        and math.hypot(
+            position[0] - stockage_center[0],
+            position[1] - stockage_center[1],
+        )
+        <= ap_radii[stockage_ap]
+    ]
+    min_overlap = catalogue["minimum_movable_clients_in_ap_overlap"]
+    if len(overlap_candidates) < min_overlap:
+        raise ValueError(
+            "Production cameras and terminals must include at least "
+            f"{min_overlap} clients in AP-PROD/AP-STOCK overlap"
+        )
+
 
 def _zone_bounds(params):
     factory = params["factory"]
@@ -248,7 +275,7 @@ def generate_catalogue(params):
     total_instance_counts = {
         device_type: 0 for device_type in params["catalogue"]["profiles"]
     }
-    zone_type_instance_counts = {
+    zone_instances = {
         zone: {device_type: 0 for device_type in total_instance_counts}
         for zone in params["equipment"]["zone_type_counts"]
     }
@@ -264,12 +291,12 @@ def generate_catalogue(params):
                 if count_key == inventory_key
             )
             for _ in range(count):
-                zone_type_instance_counts[zone][device_type] += 1
+                zone_instances[zone][device_type] += 1
                 total_instance_counts[device_type] += 1
                 rows.append(
                     _make_row(
                         device_type,
-                        zone_type_instance_counts[zone][device_type],
+                        zone_instances[zone][device_type],
                         total_instance_counts[device_type],
                         zone,
                         params,

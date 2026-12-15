@@ -49,7 +49,7 @@ def test_generated_catalogue_matches_project_parameters():
     assert len(rows) == 50 == equipment["total"]
     assert len({row["id"] for row in rows}) == len(rows)
 
-    expected_type_zone_counts = {
+    type_zone_counts = {
         "capteur": {"production": 12, "stockage": 8, "supervision": 4},
         "machine": {"production": 4, "stockage": 2, "supervision": 0},
         "agv": {"production": 2, "stockage": 2, "supervision": 0},
@@ -60,14 +60,14 @@ def test_generated_catalogue_matches_project_parameters():
     }
     expected_type_counts = {
         device_type: sum(zone_counts.values())
-        for device_type, zone_counts in expected_type_zone_counts.items()
+        for device_type, zone_counts in type_zone_counts.items()
     }
     expected_zone_counts = {"production": 22, "stockage": 14, "supervision": 14}
 
     type_counts = Counter(row["type"] for row in rows)
     assert type_counts == expected_type_counts
     assert Counter(row["zone"] for row in rows) == expected_zone_counts
-    for device_type, zone_counts in expected_type_zone_counts.items():
+    for device_type, zone_counts in type_zone_counts.items():
         for zone, expected_count in zone_counts.items():
             assert sum(
                 row["type"] == device_type and row["zone"] == zone
@@ -95,7 +95,7 @@ def test_generated_catalogue_matches_project_parameters():
         for zone, zone_code in zone_codes.items():
             expected_ids = {
                 f"{zone_code}-{suffix}-{number:02d}"
-                for number in range(1, expected_type_zone_counts[device_type][zone] + 1)
+                for number in range(1, type_zone_counts[device_type][zone] + 1)
             }
             assert {
                 row["id"]
@@ -152,6 +152,35 @@ def test_generated_catalogue_matches_project_parameters():
     ) == catalogue_params["wifi_devices_in_stockage"] == 6
 
     factory = params["factory"]
+    access_points = factory["access_points"]
+    production_ap = factory["zones"]["production"]["access_point"]
+    stockage_ap = factory["zones"]["stockage"]["access_point"]
+    prod_movable = [
+        row
+        for row in rows
+        if row["zone"] == "production"
+        and row["ap"] == production_ap
+        and row["type"] in {"camera", "terminal"}
+    ]
+    overlap_clients = []
+    for row in prod_movable:
+        x_m, y_m = float(row["x_m"]), float(row["y_m"])
+        production_center = access_points["position_m"][production_ap]
+        stockage_center = access_points["position_m"][stockage_ap]
+        inside_production_radius = (
+            math.hypot(x_m - production_center[0], y_m - production_center[1])
+            <= access_points["radius_m"][production_ap]
+        )
+        inside_stockage_radius = (
+            math.hypot(x_m - stockage_center[0], y_m - stockage_center[1])
+            <= access_points["radius_m"][stockage_ap]
+        )
+        if inside_production_radius and inside_stockage_radius:
+            overlap_clients.append(row["id"])
+    assert len(overlap_clients) >= catalogue_params[
+        "minimum_movable_clients_in_ap_overlap"
+    ] == 3
+
     origin = factory["coordinate_origin_m"]
     y_min = origin["y"]
     y_max = y_min + factory["dimensions_m"]["width"]

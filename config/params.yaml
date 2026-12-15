@@ -124,6 +124,7 @@ equipment:
 catalogue:
   seed: 42 # Source: requested generator seed.
   wifi_devices_in_stockage: 6 # Source: Maram's AP-STOCK failure scenario.
+  minimum_movable_clients_in_ap_overlap: 3 # Source: requested F1 candidate availability.
   gateway_ids: [GW-IOT-1, GW-IOT-2] # CHANGED from [GW-IOT1, GW-IOT2] - source: Maram's document.
   id_prefixes:
     sensor: ZONE-SENS # CHANGED from SENSOR - source: Maram's document.
@@ -158,17 +159,17 @@ catalogue:
         - [45.87, 71.15]
       machine:
         - [22.78, 47.06]
-        - [9.15, 12.01] # CHANGED from [6.77, 8.81] to stay within AP-PROD coverage.
+        - [20, 20] # CHANGED from [9.15, 12.01] to improve AP-PROD RSSI; within D2 coverage.
         - [37.81, 20.91]
         - [52.84, 59.09]
       agv:
-        - [14.81, 20.69]
-        - [50.53, 11.77] # CHANGED from [52.84, 8.59] to stay within AP-PROD coverage.
+        - [20, 30] # CHANGED from [14.81, 20.69] to improve AP-PROD RSSI; within D2 coverage.
+        - [50, 25] # CHANGED from [50.53, 11.77] to improve AP-PROD RSSI; within D2 coverage.
       camera:
-        - [37.81, 47.06]
-        - [50.62, 68.16] # CHANGED from [52.84, 71.19] to stay within AP-PROD coverage.
+        - [58, 36] # CHANGED for AP1/AP2 overlap; within both D2 coverage radii.
+        - [58, 44] # CHANGED for AP1/AP2 overlap; within both D2 coverage radii.
       terminal:
-        - [22.78, 20.91]
+        - [58, 40] # CHANGED for AP1/AP2 overlap; within both D2 coverage radii.
         - [6.77, 32.94]
       server: []
       iot_gateway: []
@@ -183,7 +184,7 @@ catalogue:
         - [83.91, 59.06]
         - [91.94, 71.15]
       machine:
-        - [91.91, 8.81]
+        - [80, 25] # CHANGED from [91.91, 8.81] to improve AP-STOCK RSSI; within D2 coverage.
         - [91.91, 20.91]
       agv:
         - [83.88, 8.59]
@@ -203,9 +204,9 @@ catalogue:
       machine: []
       agv: []
       camera:
-        - [113.8, 15.39] # CHANGED from [115.43, 4.85] to stay within AP-SUP coverage.
+        - [110, 30] # CHANGED from [113.8, 15.39] to improve AP-SUP RSSI; within D2 coverage.
       terminal:
-        - [106.1, 15.41] # CHANGED from [104.42, 4.84] to stay within AP-SUP coverage.
+        - [105, 25] # CHANGED from [106.1, 15.41] to improve AP-SUP RSSI; within D2 coverage.
         - [104.42, 22.08]
         - [104.42, 30.73]
         - [115.43, 56.68]
@@ -412,6 +413,14 @@ network:
 
 monitoring_period_s: 10 # Source: diagrams D5-D6 and D8.
 
+simulation:
+  ap_capacity_mbps: 90 # PROPOSED placeholder until T5 replaces the throughput-capacity model.
+  baseline_traffic_fraction: 0.25 # PROPOSED background activity fraction for catalogue rates.
+  path_loss_exponent: 2.0 # PROPOSED log-distance indoor model parameter.
+  rssi_noise_sigma_db: 2 # Source: simulation request.
+  rssi_min_distance_m: 1.0 # PROPOSED floor for the log-distance model.
+  retransmission_signal_range_db: 30 # PROPOSED normalization range for weak-signal impact.
+
 f1:
   overload_clients_per_ap: 8 # Source: Maram's document; marked to confirm on Python side.
   clients_max_per_ap: 10 # PROPOSED - derived so that 8 clients = 80 % congestion; confirm with Maram and my supervisor.
@@ -508,7 +517,8 @@ scenarios:
   S1:
     initial_clients: {AP-PROD: 10, AP-STOCK: 6, AP-SUP: 6} # Source: Maram's document.
     overload_threshold_clients_per_ap: 8 # Source: Maram's document; confirm on Python side.
-    # CONFLICT: Maram's initial state already puts AP-PROD at 100 % of clients_max, so the 55 % starting point no longer exists
+    # CONFLICT: AP-PROD starts at 100 % of clients_max, so the old 55 % client-only
+    # baseline no longer applies; the simulator's weighted L can still be about 55 %.
     # Previous D6 S1 trigger, retained as an alternative:
     # access_point: AP1
     # load_before_percent: 55

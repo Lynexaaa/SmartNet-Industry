@@ -1,1 +1,1535 @@
-{}
+{
+  "source_of_truth": "config/params.yaml aligned with Maram's Packet Tracer plan",
+  "nodes": [
+    {
+      "id": "Internet",
+      "category": "external",
+      "node_type": "external_network",
+      "in_packet_tracer": false
+    },
+    {
+      "id": "SW-CORE",
+      "category": "infrastructure",
+      "node_type": "switch",
+      "model": "Layer 3 switch",
+      "functions": [
+        "inter_vlan_routing",
+        "dhcp"
+      ],
+      "port_name_pattern": "GigabitEthernet1/0/x"
+    },
+    {
+      "id": "AP-PROD",
+      "category": "infrastructure",
+      "node_type": "access_point",
+      "device_model": "Access Point-PT",
+      "zone": "production",
+      "ssid": "INDUSTRIE-PROD",
+      "channel": 1,
+      "vlan": 10,
+      "switch_port": "Gi1/0/1",
+      "initial_clients": 10,
+      "ip_address": null,
+      "position_m": [
+        30,
+        40
+      ],
+      "coverage_radius_m": 35
+    },
+    {
+      "id": "AP-STOCK",
+      "category": "infrastructure",
+      "node_type": "access_point",
+      "device_model": "Access Point-PT",
+      "zone": "stockage",
+      "ssid": "INDUSTRIE-STOCK",
+      "channel": 6,
+      "vlan": 20,
+      "switch_port": "Gi1/0/2",
+      "initial_clients": 6,
+      "ip_address": null,
+      "position_m": [
+        80,
+        40
+      ],
+      "coverage_radius_m": 35
+    },
+    {
+      "id": "AP-SUP",
+      "category": "infrastructure",
+      "node_type": "access_point",
+      "device_model": "Access Point-PT",
+      "zone": "supervision",
+      "ssid": "INDUSTRIE-SUP",
+      "channel": 11,
+      "vlan": 30,
+      "switch_port": "Gi1/0/3",
+      "initial_clients": 6,
+      "ip_address": null,
+      "position_m": [
+        110,
+        40
+      ],
+      "coverage_radius_m": 25
+    },
+    {
+      "id": "PROD-SENS-01",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 22.81,
+        "y": 8.78
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.67,
+      "latence_ms": null,
+      "frequence_s": 11,
+      "mobilite": "fixe",
+      "criticite": 5,
+      "mode_acces": "gateway",
+      "alarm_capable": true
+    },
+    {
+      "id": "PROD-SENS-02",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 45.87,
+        "y": 8.78
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.76,
+      "latence_ms": null,
+      "frequence_s": 25,
+      "mobilite": "fixe",
+      "criticite": 5,
+      "mode_acces": "gateway",
+      "alarm_capable": true
+    },
+    {
+      "id": "PROD-SENS-03",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 52.87,
+        "y": 20.88
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.3,
+      "latence_ms": null,
+      "frequence_s": 57,
+      "mobilite": "fixe",
+      "criticite": 5,
+      "mode_acces": "gateway",
+      "alarm_capable": true
+    },
+    {
+      "id": "PROD-SENS-04",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 14.84,
+        "y": 32.91
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.19,
+      "latence_ms": null,
+      "frequence_s": 57,
+      "mobilite": "fixe",
+      "criticite": 5,
+      "mode_acces": "gateway",
+      "alarm_capable": true
+    },
+    {
+      "id": "PROD-SENS-05",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 22.81,
+        "y": 32.91
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.89,
+      "latence_ms": null,
+      "frequence_s": 15,
+      "mobilite": "fixe",
+      "criticite": 5,
+      "mode_acces": "gateway",
+      "alarm_capable": true
+    },
+    {
+      "id": "PROD-SENS-06",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 45.87,
+        "y": 47.02
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.63,
+      "latence_ms": null,
+      "frequence_s": 12,
+      "mobilite": "fixe",
+      "criticite": 5,
+      "mode_acces": "gateway",
+      "alarm_capable": true
+    },
+    {
+      "id": "PROD-SENS-07",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 14.84,
+        "y": 59.06
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.13,
+      "latence_ms": null,
+      "frequence_s": 23,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-SENS-08",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 37.84,
+        "y": 59.06
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.31,
+      "latence_ms": null,
+      "frequence_s": 48,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-SENS-09",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 45.87,
+        "y": 59.06
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.12,
+      "latence_ms": null,
+      "frequence_s": 22,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-SENS-10",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 6.8,
+        "y": 71.15
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.74,
+      "latence_ms": null,
+      "frequence_s": 54,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-SENS-11",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 37.84,
+        "y": 71.15
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.58,
+      "latence_ms": null,
+      "frequence_s": 24,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-SENS-12",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "production",
+      "position_m": {
+        "x": 45.87,
+        "y": 71.15
+      },
+      "ap": "GW-IOT-1",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.5,
+      "latence_ms": null,
+      "frequence_s": 27,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-MACH-01",
+      "category": "equipment",
+      "node_type": "machine",
+      "zone": "production",
+      "position_m": {
+        "x": 22.78,
+        "y": 47.06
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "secteur",
+      "debit_kbps": 1757.0,
+      "latence_ms": 1.0,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-MACH-02",
+      "category": "equipment",
+      "node_type": "machine",
+      "zone": "production",
+      "position_m": {
+        "x": 9.15,
+        "y": 12.01
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "secteur",
+      "debit_kbps": 1654.0,
+      "latence_ms": 21.0,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-MACH-03",
+      "category": "equipment",
+      "node_type": "machine",
+      "zone": "production",
+      "position_m": {
+        "x": 37.81,
+        "y": 20.91
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "secteur",
+      "debit_kbps": 1529.0,
+      "latence_ms": 55.0,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-MACH-04",
+      "category": "equipment",
+      "node_type": "machine",
+      "zone": "production",
+      "position_m": {
+        "x": 52.84,
+        "y": 59.09
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "secteur",
+      "debit_kbps": 796.0,
+      "latence_ms": 36.0,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-AGV-01",
+      "category": "equipment",
+      "node_type": "agv",
+      "zone": "production",
+      "position_m": {
+        "x": 14.81,
+        "y": 20.69
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "pile",
+      "debit_kbps": 3547.0,
+      "latence_ms": 14.0,
+      "frequence_s": null,
+      "mobilite": "tres_mobile",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-AGV-02",
+      "category": "equipment",
+      "node_type": "agv",
+      "zone": "production",
+      "position_m": {
+        "x": 50.53,
+        "y": 11.77
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "pile",
+      "debit_kbps": 6514.0,
+      "latence_ms": 7.0,
+      "frequence_s": null,
+      "mobilite": "tres_mobile",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-CAM-01",
+      "category": "equipment",
+      "node_type": "camera",
+      "zone": "production",
+      "position_m": {
+        "x": 37.81,
+        "y": 47.06
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "secteur",
+      "debit_kbps": 2759.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-CAM-02",
+      "category": "equipment",
+      "node_type": "camera",
+      "zone": "production",
+      "position_m": {
+        "x": 50.62,
+        "y": 68.16
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "secteur",
+      "debit_kbps": 5112.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-TERM-01",
+      "category": "equipment",
+      "node_type": "terminal",
+      "zone": "production",
+      "position_m": {
+        "x": 22.78,
+        "y": 20.91
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "pile",
+      "debit_kbps": 4169.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "mobile",
+      "criticite": 3,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "PROD-TERM-02",
+      "category": "equipment",
+      "node_type": "terminal",
+      "zone": "production",
+      "position_m": {
+        "x": 6.77,
+        "y": 32.94
+      },
+      "ap": "AP-PROD",
+      "vlan": 10,
+      "alimentation": "pile",
+      "debit_kbps": 12763.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "mobile",
+      "criticite": 3,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-SENS-01",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "stockage",
+      "position_m": {
+        "x": 67.9,
+        "y": 8.78
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.85,
+      "latence_ms": null,
+      "frequence_s": 48,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-SENS-02",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "stockage",
+      "position_m": {
+        "x": 75.87,
+        "y": 8.78
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.34,
+      "latence_ms": null,
+      "frequence_s": 12,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-SENS-03",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "stockage",
+      "position_m": {
+        "x": 75.87,
+        "y": 20.88
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.75,
+      "latence_ms": null,
+      "frequence_s": 44,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-SENS-04",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "stockage",
+      "position_m": {
+        "x": 83.91,
+        "y": 20.88
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.21,
+      "latence_ms": null,
+      "frequence_s": 34,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-SENS-05",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "stockage",
+      "position_m": {
+        "x": 67.9,
+        "y": 32.91
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.17,
+      "latence_ms": null,
+      "frequence_s": 28,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-SENS-06",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "stockage",
+      "position_m": {
+        "x": 75.87,
+        "y": 59.06
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.84,
+      "latence_ms": null,
+      "frequence_s": 49,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-SENS-07",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "stockage",
+      "position_m": {
+        "x": 83.91,
+        "y": 59.06
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.89,
+      "latence_ms": null,
+      "frequence_s": 33,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-SENS-08",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "stockage",
+      "position_m": {
+        "x": 91.94,
+        "y": 71.15
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.61,
+      "latence_ms": null,
+      "frequence_s": 55,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-MACH-01",
+      "category": "equipment",
+      "node_type": "machine",
+      "zone": "stockage",
+      "position_m": {
+        "x": 91.91,
+        "y": 8.81
+      },
+      "ap": "AP-STOCK",
+      "vlan": 20,
+      "alimentation": "secteur",
+      "debit_kbps": 242.0,
+      "latence_ms": 6.0,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-MACH-02",
+      "category": "equipment",
+      "node_type": "machine",
+      "zone": "stockage",
+      "position_m": {
+        "x": 91.91,
+        "y": 20.91
+      },
+      "ap": "AP-STOCK",
+      "vlan": 20,
+      "alimentation": "secteur",
+      "debit_kbps": 1454.0,
+      "latence_ms": 30.0,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-AGV-01",
+      "category": "equipment",
+      "node_type": "agv",
+      "zone": "stockage",
+      "position_m": {
+        "x": 83.88,
+        "y": 8.59
+      },
+      "ap": "AP-STOCK",
+      "vlan": 20,
+      "alimentation": "pile",
+      "debit_kbps": 5741.0,
+      "latence_ms": 6.0,
+      "frequence_s": null,
+      "mobilite": "tres_mobile",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-AGV-02",
+      "category": "equipment",
+      "node_type": "agv",
+      "zone": "stockage",
+      "position_m": {
+        "x": 91.91,
+        "y": 58.87
+      },
+      "ap": "AP-STOCK",
+      "vlan": 20,
+      "alimentation": "pile",
+      "debit_kbps": 4814.0,
+      "latence_ms": 7.0,
+      "frequence_s": null,
+      "mobilite": "tres_mobile",
+      "criticite": 4,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-CAM-01",
+      "category": "equipment",
+      "node_type": "camera",
+      "zone": "stockage",
+      "position_m": {
+        "x": 83.88,
+        "y": 71.19
+      },
+      "ap": "AP-STOCK",
+      "vlan": 20,
+      "alimentation": "secteur",
+      "debit_kbps": 5113.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "STOCK-TERM-01",
+      "category": "equipment",
+      "node_type": "terminal",
+      "zone": "stockage",
+      "position_m": {
+        "x": 91.91,
+        "y": 32.94
+      },
+      "ap": "AP-STOCK",
+      "vlan": 20,
+      "alimentation": "pile",
+      "debit_kbps": 10108.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "mobile",
+      "criticite": 3,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-SENS-01",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "supervision",
+      "position_m": {
+        "x": 104.45,
+        "y": 13.46
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.5,
+      "latence_ms": null,
+      "frequence_s": 33,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-SENS-02",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "supervision",
+      "position_m": {
+        "x": 115.46,
+        "y": 30.7
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.24,
+      "latence_ms": null,
+      "frequence_s": 32,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-SENS-03",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "supervision",
+      "position_m": {
+        "x": 115.46,
+        "y": 48.0
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.29,
+      "latence_ms": null,
+      "frequence_s": 27,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-SENS-04",
+      "category": "equipment",
+      "node_type": "capteur",
+      "zone": "supervision",
+      "position_m": {
+        "x": 104.45,
+        "y": 65.3
+      },
+      "ap": "GW-IOT-2",
+      "vlan": 40,
+      "alimentation": "pile",
+      "debit_kbps": 0.72,
+      "latence_ms": null,
+      "frequence_s": 53,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "gateway",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-CAM-01",
+      "category": "equipment",
+      "node_type": "camera",
+      "zone": "supervision",
+      "position_m": {
+        "x": 113.8,
+        "y": 15.39
+      },
+      "ap": "AP-SUP",
+      "vlan": 30,
+      "alimentation": "secteur",
+      "debit_kbps": 7308.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 2,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-TERM-01",
+      "category": "equipment",
+      "node_type": "terminal",
+      "zone": "supervision",
+      "position_m": {
+        "x": 106.1,
+        "y": 15.41
+      },
+      "ap": "AP-SUP",
+      "vlan": 30,
+      "alimentation": "pile",
+      "debit_kbps": 3339.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "mobile",
+      "criticite": 3,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-TERM-02",
+      "category": "equipment",
+      "node_type": "terminal",
+      "zone": "supervision",
+      "position_m": {
+        "x": 104.42,
+        "y": 22.08
+      },
+      "ap": "AP-SUP",
+      "vlan": 30,
+      "alimentation": "pile",
+      "debit_kbps": 6607.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "mobile",
+      "criticite": 3,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-TERM-03",
+      "category": "equipment",
+      "node_type": "terminal",
+      "zone": "supervision",
+      "position_m": {
+        "x": 104.42,
+        "y": 30.73
+      },
+      "ap": "AP-SUP",
+      "vlan": 30,
+      "alimentation": "pile",
+      "debit_kbps": 18502.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "mobile",
+      "criticite": 3,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-TERM-04",
+      "category": "equipment",
+      "node_type": "terminal",
+      "zone": "supervision",
+      "position_m": {
+        "x": 115.43,
+        "y": 56.68
+      },
+      "ap": "AP-SUP",
+      "vlan": 30,
+      "alimentation": "pile",
+      "debit_kbps": 9021.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "mobile",
+      "criticite": 3,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "SUP-TERM-05",
+      "category": "equipment",
+      "node_type": "terminal",
+      "zone": "supervision",
+      "position_m": {
+        "x": 113.93,
+        "y": 64.59
+      },
+      "ap": "AP-SUP",
+      "vlan": 30,
+      "alimentation": "pile",
+      "debit_kbps": 6354.0,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "mobile",
+      "criticite": 3,
+      "mode_acces": "wifi",
+      "alarm_capable": false
+    },
+    {
+      "id": "SRV-01",
+      "category": "equipment",
+      "node_type": "serveur",
+      "zone": "supervision",
+      "position_m": {
+        "x": 104.42,
+        "y": 48.03
+      },
+      "ap": "SW-CORE",
+      "vlan": 30,
+      "alimentation": "secteur",
+      "debit_kbps": null,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 5,
+      "mode_acces": "filaire",
+      "alarm_capable": false,
+      "role": "monitoring",
+      "ip_address": "192.168.30.10",
+      "switch_port": "Gi1/0/6",
+      "gateway": "192.168.30.1"
+    },
+    {
+      "id": "SRV-02",
+      "category": "equipment",
+      "node_type": "serveur",
+      "zone": "supervision",
+      "position_m": {
+        "x": 104.42,
+        "y": 56.68
+      },
+      "ap": "SW-CORE",
+      "vlan": 30,
+      "alimentation": "secteur",
+      "debit_kbps": null,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 5,
+      "mode_acces": "filaire",
+      "alarm_capable": false,
+      "role": "data",
+      "ip_address": "192.168.30.11",
+      "switch_port": "Gi1/0/7",
+      "gateway": "192.168.30.1"
+    },
+    {
+      "id": "GW-IOT-1",
+      "category": "equipment",
+      "node_type": "passerelle",
+      "zone": "supervision",
+      "position_m": {
+        "x": 115.46,
+        "y": 13.46
+      },
+      "ap": "SW-CORE",
+      "vlan": 40,
+      "alimentation": "secteur",
+      "debit_kbps": null,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 4,
+      "mode_acces": "filaire",
+      "alarm_capable": false,
+      "device_model": "Access Point-PT",
+      "ssid": "IOT-GW1",
+      "channel": 3,
+      "attached_sensors": 12,
+      "switch_port": "Gi1/0/4",
+      "ip_address": null
+    },
+    {
+      "id": "GW-IOT-2",
+      "category": "equipment",
+      "node_type": "passerelle",
+      "zone": "supervision",
+      "position_m": {
+        "x": 115.46,
+        "y": 65.3
+      },
+      "ap": "SW-CORE",
+      "vlan": 40,
+      "alimentation": "secteur",
+      "debit_kbps": null,
+      "latence_ms": null,
+      "frequence_s": null,
+      "mobilite": "fixe",
+      "criticite": 4,
+      "mode_acces": "filaire",
+      "alarm_capable": false,
+      "device_model": "Access Point-PT",
+      "ssid": "IOT-GW2",
+      "channel": 9,
+      "attached_sensors": 12,
+      "switch_port": "Gi1/0/5",
+      "ip_address": null
+    }
+  ],
+  "links": [
+    {
+      "id": "SW-CORE:Gi1/0/1->AP-PROD",
+      "source": "SW-CORE",
+      "destination": "AP-PROD",
+      "type": "ethernet",
+      "source_port": "Gi1/0/1",
+      "destination_port": "Port 0",
+      "vlan": 10
+    },
+    {
+      "id": "SW-CORE:Gi1/0/2->AP-STOCK",
+      "source": "SW-CORE",
+      "destination": "AP-STOCK",
+      "type": "ethernet",
+      "source_port": "Gi1/0/2",
+      "destination_port": "Port 0",
+      "vlan": 20
+    },
+    {
+      "id": "SW-CORE:Gi1/0/3->AP-SUP",
+      "source": "SW-CORE",
+      "destination": "AP-SUP",
+      "type": "ethernet",
+      "source_port": "Gi1/0/3",
+      "destination_port": "Port 0",
+      "vlan": 30
+    },
+    {
+      "id": "SW-CORE:Gi1/0/4->GW-IOT-1",
+      "source": "SW-CORE",
+      "destination": "GW-IOT-1",
+      "type": "ethernet",
+      "source_port": "Gi1/0/4",
+      "destination_port": "Port 0",
+      "vlan": 40
+    },
+    {
+      "id": "SW-CORE:Gi1/0/5->GW-IOT-2",
+      "source": "SW-CORE",
+      "destination": "GW-IOT-2",
+      "type": "ethernet",
+      "source_port": "Gi1/0/5",
+      "destination_port": "Port 0",
+      "vlan": 40
+    },
+    {
+      "id": "SW-CORE:Gi1/0/6->SRV-01",
+      "source": "SW-CORE",
+      "destination": "SRV-01",
+      "type": "ethernet",
+      "source_port": "Gi1/0/6",
+      "destination_port": "FastEthernet0",
+      "vlan": 30
+    },
+    {
+      "id": "SW-CORE:Gi1/0/7->SRV-02",
+      "source": "SW-CORE",
+      "destination": "SRV-02",
+      "type": "ethernet",
+      "source_port": "Gi1/0/7",
+      "destination_port": "FastEthernet0",
+      "vlan": 30
+    },
+    {
+      "id": "PROD-SENS-01->GW-IOT-1",
+      "source": "PROD-SENS-01",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-02->GW-IOT-1",
+      "source": "PROD-SENS-02",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-03->GW-IOT-1",
+      "source": "PROD-SENS-03",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-04->GW-IOT-1",
+      "source": "PROD-SENS-04",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-05->GW-IOT-1",
+      "source": "PROD-SENS-05",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-06->GW-IOT-1",
+      "source": "PROD-SENS-06",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-07->GW-IOT-1",
+      "source": "PROD-SENS-07",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-08->GW-IOT-1",
+      "source": "PROD-SENS-08",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-09->GW-IOT-1",
+      "source": "PROD-SENS-09",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-10->GW-IOT-1",
+      "source": "PROD-SENS-10",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-11->GW-IOT-1",
+      "source": "PROD-SENS-11",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-SENS-12->GW-IOT-1",
+      "source": "PROD-SENS-12",
+      "destination": "GW-IOT-1",
+      "type": "wifi",
+      "ssid": "IOT-GW1",
+      "vlan": 40
+    },
+    {
+      "id": "PROD-MACH-01->AP-PROD",
+      "source": "PROD-MACH-01",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-MACH-02->AP-PROD",
+      "source": "PROD-MACH-02",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-MACH-03->AP-PROD",
+      "source": "PROD-MACH-03",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-MACH-04->AP-PROD",
+      "source": "PROD-MACH-04",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-AGV-01->AP-PROD",
+      "source": "PROD-AGV-01",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-AGV-02->AP-PROD",
+      "source": "PROD-AGV-02",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-CAM-01->AP-PROD",
+      "source": "PROD-CAM-01",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-CAM-02->AP-PROD",
+      "source": "PROD-CAM-02",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-TERM-01->AP-PROD",
+      "source": "PROD-TERM-01",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "PROD-TERM-02->AP-PROD",
+      "source": "PROD-TERM-02",
+      "destination": "AP-PROD",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-PROD",
+      "vlan": 10
+    },
+    {
+      "id": "STOCK-SENS-01->GW-IOT-2",
+      "source": "STOCK-SENS-01",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "STOCK-SENS-02->GW-IOT-2",
+      "source": "STOCK-SENS-02",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "STOCK-SENS-03->GW-IOT-2",
+      "source": "STOCK-SENS-03",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "STOCK-SENS-04->GW-IOT-2",
+      "source": "STOCK-SENS-04",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "STOCK-SENS-05->GW-IOT-2",
+      "source": "STOCK-SENS-05",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "STOCK-SENS-06->GW-IOT-2",
+      "source": "STOCK-SENS-06",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "STOCK-SENS-07->GW-IOT-2",
+      "source": "STOCK-SENS-07",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "STOCK-SENS-08->GW-IOT-2",
+      "source": "STOCK-SENS-08",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "STOCK-MACH-01->AP-STOCK",
+      "source": "STOCK-MACH-01",
+      "destination": "AP-STOCK",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-STOCK",
+      "vlan": 20
+    },
+    {
+      "id": "STOCK-MACH-02->AP-STOCK",
+      "source": "STOCK-MACH-02",
+      "destination": "AP-STOCK",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-STOCK",
+      "vlan": 20
+    },
+    {
+      "id": "STOCK-AGV-01->AP-STOCK",
+      "source": "STOCK-AGV-01",
+      "destination": "AP-STOCK",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-STOCK",
+      "vlan": 20
+    },
+    {
+      "id": "STOCK-AGV-02->AP-STOCK",
+      "source": "STOCK-AGV-02",
+      "destination": "AP-STOCK",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-STOCK",
+      "vlan": 20
+    },
+    {
+      "id": "STOCK-CAM-01->AP-STOCK",
+      "source": "STOCK-CAM-01",
+      "destination": "AP-STOCK",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-STOCK",
+      "vlan": 20
+    },
+    {
+      "id": "STOCK-TERM-01->AP-STOCK",
+      "source": "STOCK-TERM-01",
+      "destination": "AP-STOCK",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-STOCK",
+      "vlan": 20
+    },
+    {
+      "id": "SUP-SENS-01->GW-IOT-2",
+      "source": "SUP-SENS-01",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "SUP-SENS-02->GW-IOT-2",
+      "source": "SUP-SENS-02",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "SUP-SENS-03->GW-IOT-2",
+      "source": "SUP-SENS-03",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "SUP-SENS-04->GW-IOT-2",
+      "source": "SUP-SENS-04",
+      "destination": "GW-IOT-2",
+      "type": "wifi",
+      "ssid": "IOT-GW2",
+      "vlan": 40
+    },
+    {
+      "id": "SUP-CAM-01->AP-SUP",
+      "source": "SUP-CAM-01",
+      "destination": "AP-SUP",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-SUP",
+      "vlan": 30
+    },
+    {
+      "id": "SUP-TERM-01->AP-SUP",
+      "source": "SUP-TERM-01",
+      "destination": "AP-SUP",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-SUP",
+      "vlan": 30
+    },
+    {
+      "id": "SUP-TERM-02->AP-SUP",
+      "source": "SUP-TERM-02",
+      "destination": "AP-SUP",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-SUP",
+      "vlan": 30
+    },
+    {
+      "id": "SUP-TERM-03->AP-SUP",
+      "source": "SUP-TERM-03",
+      "destination": "AP-SUP",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-SUP",
+      "vlan": 30
+    },
+    {
+      "id": "SUP-TERM-04->AP-SUP",
+      "source": "SUP-TERM-04",
+      "destination": "AP-SUP",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-SUP",
+      "vlan": 30
+    },
+    {
+      "id": "SUP-TERM-05->AP-SUP",
+      "source": "SUP-TERM-05",
+      "destination": "AP-SUP",
+      "type": "wifi",
+      "ssid": "INDUSTRIE-SUP",
+      "vlan": 30
+    }
+  ],
+  "packet_tracer_notes": [
+    "D3's R1 (Cisco 2911), SW1 (Cisco 2960), and ACL are superseded by the current SW-CORE topology in params.yaml.",
+    "D3's AP1/AP2/AP3 and legacy SSID/VLAN labels are superseded by AP-PROD/AP-STOCK/AP-SUP and the per-zone SSIDs/VLANs in params.yaml.",
+    "D3's Capteur-1 on SW1 Fa0/6 is a Packet Tracer-only wired test for VLAN 20; it is not modeled as wired here. Catalogue sensors connect over Wi-Fi to their configured IoT gateway.",
+    "Internet is outside the Packet Tracer model; the current Maram/params topology does not specify an uplink, so no Internet link is modeled."
+  ]
+}

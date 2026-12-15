@@ -99,3 +99,4 @@ never reconfigures a radio. This is a virtual simulation, not a deployment.
 - `simulate.py` — simulation entry point; `app.py` — Streamlit dashboard.
 - `docs/` — project context, reference diagrams, roadmap, and reports.
 - `tests/` — automated checks; `results/` — measurements and figures.
+Code style: follow docs/CODE_STYLE.md for every task.
