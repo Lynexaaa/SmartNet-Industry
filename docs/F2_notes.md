@@ -52,5 +52,10 @@ as a radio technology; `filaire_recommande` represents the wired-first choice.
 The sensitivity script perturbs each importance by one point where that
 change stays in the configured 1-5 scale, then reranks technologies that pass
 the elimination filters. None of these perturbations changes the top choice
-for the current eight profiles, so the CSV contains only its header and the
-chart shows zero changes for each profile.
+for the current profiles, so the switch CSV contains only its header.
+
+According to `results/f2_sensitivity_summary.csv`, seven of the eight profiles
+leave a single eligible technology after filtering, so importance changes
+cannot alter their result. Only the alarm profile has competition, with three
+eligible technologies; its top-two margin is 0.063158 and it records zero
+switches across ten tested cases, so the result is stable.

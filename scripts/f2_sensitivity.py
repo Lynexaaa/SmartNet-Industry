@@ -5,21 +5,15 @@ import json
 import sys
 from pathlib import Path
 
-import matplotlib
-
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt
 
 from loaders import load_params
 from modules.f2_tech import CRITERIA, TECHS_PATH, recommander
 
 
 CSV_PATH = ROOT / "results" / "f2_sensitivity.csv"
-PNG_PATH = ROOT / "results" / "f2_sensitivity.png"
+SUMMARY_CSV_PATH = ROOT / "results" / "f2_sensitivity_summary.csv"
 CSV_FIELDS = (
     "profile",
     "equipment",
@@ -32,6 +26,15 @@ CSV_FIELDS = (
     "score_before",
     "score_after",
     "justification",
+)
+SUMMARY_FIELDS = (
+    "profil",
+    "techs_eligibles",
+    "premier",
+    "deuxieme",
+    "marge",
+    "cas_testes",
+    "bascules",
 )
 
 
@@ -111,14 +114,48 @@ def _profile_rows(profile_name, profile, technologies):
     return rows
 
 
+def _profile_summary(profile_name, profile, switch_rows):
+    result = recommander(profile)
+    ranking = result["classement"]
+    if not ranking:
+        raise ValueError(f"No eligible technologies for profile {profile_name}")
+
+    weights = {
+        criterion: ranking[0]["contributions"][criterion]["importance"]
+        for criterion in CRITERIA
+    }
+    cases_tested = sum(
+        1
+        for criterion in CRITERIA
+        for change in (1, -1)
+        if 1 <= weights[criterion] + change <= 5
+    )
+    second = ranking[1] if len(ranking) > 1 else None
+    margin = ranking[0]["score"] - second["score"] if second else None
+    return {
+        "profil": profile_name,
+        "techs_eligibles": len(ranking),
+        "premier": ranking[0]["technologie"],
+        "deuxieme": second["technologie"] if second else "",
+        "marge": f"{margin:.6f}" if margin is not None else "",
+        "cas_testes": cases_tested,
+        "bascules": sum(row["profile"] == profile_name for row in switch_rows),
+    }
+
+
 def generate_sensitivity(params):
     profiles = params["f2"]["reference_profiles"]
     with TECHS_PATH.open(encoding="utf-8") as techs_file:
         technologies = json.load(techs_file)
 
     rows = []
+    summary_rows = []
     for profile_name, profile in profiles.items():
-        rows.extend(_profile_rows(profile_name, profile, technologies))
+        profile_rows = _profile_rows(profile_name, profile, technologies)
+        rows.extend(profile_rows)
+        summary_rows.append(
+            _profile_summary(profile_name, profile, profile_rows)
+        )
 
     CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
     with CSV_PATH.open("w", newline="", encoding="utf-8") as csv_file:
@@ -126,19 +163,10 @@ def generate_sensitivity(params):
         writer.writeheader()
         writer.writerows(rows)
 
-    counts = {
-        profile_name: sum(row["profile"] == profile_name for row in rows)
-        for profile_name in profiles
-    }
-    figure, axis = plt.subplots(figsize=(9, 4))
-    axis.bar(counts.keys(), counts.values())
-    axis.set_ylim(bottom=0, top=max(1, max(counts.values(), default=0)))
-    axis.set_title("F2 sensitivity: top-choice changes")
-    axis.set_ylabel("Changed cases")
-    axis.tick_params(axis="x", rotation=25)
-    figure.tight_layout()
-    figure.savefig(PNG_PATH, dpi=150)
-    plt.close(figure)
+    with SUMMARY_CSV_PATH.open("w", newline="", encoding="utf-8") as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=SUMMARY_FIELDS)
+        writer.writeheader()
+        writer.writerows(summary_rows)
     return rows
 
 
@@ -146,7 +174,7 @@ def main():
     rows = generate_sensitivity(load_params())
     print(f"Top-choice changes: {len(rows)}")
     print(f"CSV: {CSV_PATH}")
-    print(f"PNG: {PNG_PATH}")
+    print(f"Summary CSV: {SUMMARY_CSV_PATH}")
 
 
 if __name__ == "__main__":

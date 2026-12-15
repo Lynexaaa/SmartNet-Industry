@@ -1,0 +1,9 @@
+profil,techs_eligibles,premier,deuxieme,marge,cas_testes,bascules
+sensor,1,Zigbee,,,11,0
+machine,1,Wi-Fi,,,9,0
+agv,1,Wi-Fi,,,8,0
+camera,1,Wi-Fi,,,10,0
+terminal,1,Wi-Fi,,,9,0
+alarm,3,4G/5G,Wi-Fi,0.063158,10,0
+server,1,Wi-Fi,,,9,0
+external_link,1,4G/5G,,,8,0
