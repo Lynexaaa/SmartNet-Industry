@@ -24,6 +24,10 @@ factory:
       equipment_count: 14 # Source: Maram's document.
   access_points:
     count: 3 # Source: diagrams D1-D2.
+    position_m:
+      AP-PROD: [30, 40] # Source: D2 AP1 center mapped into factory coordinates.
+      AP-STOCK: [80, 40] # Source: D2 AP2 center mapped into factory coordinates.
+      AP-SUP: [110, 40] # Source: D2 AP3 center mapped into factory coordinates.
     radius_m:
       AP-PROD: 35 # CHANGED from AP1 key - source: diagram D2; renamed by Maram's document.
       AP-STOCK: 35 # CHANGED from AP2 key - source: diagram D2; renamed by Maram's document.
@@ -154,15 +158,15 @@ catalogue:
         - [45.87, 71.15]
       machine:
         - [22.78, 47.06]
-        - [6.77, 8.81]
+        - [9.15, 12.01] # CHANGED from [6.77, 8.81] to stay within AP-PROD coverage.
         - [37.81, 20.91]
         - [52.84, 59.09]
       agv:
         - [14.81, 20.69]
-        - [52.84, 8.59]
+        - [50.53, 11.77] # CHANGED from [52.84, 8.59] to stay within AP-PROD coverage.
       camera:
         - [37.81, 47.06]
-        - [52.84, 71.19]
+        - [50.62, 68.16] # CHANGED from [52.84, 71.19] to stay within AP-PROD coverage.
       terminal:
         - [22.78, 20.91]
         - [6.77, 32.94]
@@ -199,13 +203,13 @@ catalogue:
       machine: []
       agv: []
       camera:
-        - [115.43, 4.85]
+        - [113.8, 15.39] # CHANGED from [115.43, 4.85] to stay within AP-SUP coverage.
       terminal:
-        - [104.42, 4.84]
+        - [106.1, 15.41] # CHANGED from [104.42, 4.84] to stay within AP-SUP coverage.
         - [104.42, 22.08]
         - [104.42, 30.73]
         - [115.43, 56.68]
-        - [115.43, 73.98]
+        - [113.93, 64.59] # CHANGED from [115.43, 73.98] to stay within AP-SUP coverage.
       server:
         - [104.42, 48.03]
         - [104.42, 56.68]
@@ -387,6 +391,7 @@ network:
         ssid: IOT-GW1 # Source: Maram's document.
         channel: 3 # Source: Maram's document.
         attached_sensors: 12 # Source: Maram's document.
+        sensor_zones: [production] # Source: Maram's document.
         sensor_ids: PROD-SENS-01 to PROD-SENS-12 # Source: Maram's document.
         vlan: 40 # Source: Maram's document.
         switch_port: Gi1/0/4 # Source: Maram's document.
@@ -396,6 +401,7 @@ network:
         ssid: IOT-GW2 # Source: Maram's document.
         channel: 9 # Source: Maram's document.
         attached_sensors: 12 # Source: Maram's document.
+        sensor_zones: [stockage, supervision] # Source: Maram's document.
         sensor_ids: STOCK-SENS-01 to STOCK-SENS-08, SUP-SENS-01 to SUP-SENS-04 # Source: Maram's document.
         vlan: 40 # Source: Maram's document.
         switch_port: Gi1/0/5 # Source: Maram's document.

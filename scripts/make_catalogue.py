@@ -1,6 +1,7 @@
 """Generate the reproducible equipment catalogue from config/params.yaml."""
 
 import csv
+import math
 import random
 from pathlib import Path
 
@@ -27,6 +28,15 @@ FIELDS = (
     "mode_acces",
     "alarm_capable",
 )
+TYPE_LABELS = {
+    "sensor": "capteur",
+    "machine": "machine",
+    "agv": "agv",
+    "camera": "camera",
+    "terminal": "terminal",
+    "server": "serveur",
+    "iot_gateway": "passerelle",
+}
 
 
 def _sample_range(rng, value_range):
@@ -81,6 +91,9 @@ def _validate_distribution(params):
 
     bounds_by_zone = _zone_bounds(params)
     positions_by_zone = catalogue["positions_m"]
+    factory = params["factory"]
+    ap_positions = factory["access_points"]["position_m"]
+    ap_radii = factory["access_points"]["radius_m"]
     for zone, type_counts in zone_type_counts.items():
         x_min, x_max, y_min, y_max = bounds_by_zone[zone]
         for inventory_key, count in type_counts.items():
@@ -103,6 +116,35 @@ def _validate_distribution(params):
                 raise ValueError(
                     f"{zone}.{device_type} positions must be inside the zone"
                 )
+            if profiles[device_type]["mode_acces"] == "wifi":
+                access_point = factory["zones"][zone]["access_point"]
+                center_x, center_y = ap_positions[access_point]
+                radius = ap_radii[access_point]
+                if any(
+                    math.hypot(x - center_x, y - center_y) > radius
+                    for x, y in positions
+                ):
+                    raise ValueError(
+                        f"{zone}.{device_type} positions must be inside "
+                        f"{access_point}'s coverage radius"
+                    )
+
+    configured_wifi_clients = {
+        access_point: sum(
+            zone_type_counts[zone].get(count_keys[device_type], 0)
+            for zone in zone_type_counts
+            if factory["zones"][zone]["access_point"] == access_point
+            for device_type, profile in profiles.items()
+            if profile["mode_acces"] == "wifi"
+        )
+        for access_point in factory["access_points"]["radius_m"]
+    }
+    expected_wifi_clients = {
+        access_point: details["total"]
+        for access_point, details in equipment["wifi_clients_per_ap"].items()
+    }
+    if configured_wifi_clients != expected_wifi_clients:
+        raise ValueError("Wi-Fi client counts must match equipment.wifi_clients_per_ap")
 
 
 def _zone_bounds(params):
@@ -123,7 +165,7 @@ def _zone_bounds(params):
     return bounds
 
 
-def _device_id(device_type, instance, params):
+def _device_id(device_type, zone, instance, params):
     catalogue = params["catalogue"]
     if device_type == "iot_gateway":
         return catalogue["gateway_ids"][instance - 1]
@@ -134,35 +176,56 @@ def _device_id(device_type, instance, params):
             server_params["data"]["name"],
         ]
         return server_ids[instance - 1]
-    return f"{catalogue['id_prefixes'][device_type]}-{instance:03d}"
+    convention = params["equipment"]["naming_convention"]
+    zone_code = dict(
+        zip(
+            params["factory"]["zones"],
+            convention["zone_codes"],
+        )
+    )
+    return convention[device_type].replace("ZONE", zone_code[zone]).replace(
+        "nn", f"{instance:02d}"
+    )
 
 
-def _make_row(device_type, instance, zone, position_index, params, rng):
-    profile = params["catalogue"]["profiles"][device_type]
-    x_m, y_m = params["catalogue"]["positions_m"][zone][device_type][
-        position_index
+def _gateway_for_zone(zone, params):
+    gateways = params["network"]["wifi"]["iot_gateways"]
+    matches = [
+        gateway_id
+        for gateway_id, details in gateways.items()
+        if zone in details["sensor_zones"]
     ]
+    if len(matches) != 1:
+        raise ValueError(f"Expected exactly one IoT gateway for {zone}")
+    return matches[0]
+
+
+def _make_row(device_type, instance, total_instance, zone, params, rng):
+    profile = params["catalogue"]["profiles"][device_type]
+    x_m, y_m = params["catalogue"]["positions_m"][zone][device_type][instance - 1]
     alarm_capable = (
         device_type == "sensor"
-        and instance <= params["catalogue"]["alarm_capable_sensors"]
+        and total_instance <= params["catalogue"]["alarm_capable_sensors"]
     )
 
     if profile["mode_acces"] == "wifi":
         access_point = params["factory"]["zones"][zone]["access_point"]
     elif profile["mode_acces"] == "gateway":
-        gateway_ids = params["catalogue"]["gateway_ids"]
-        access_point = gateway_ids[(instance - 1) % len(gateway_ids)]
+        access_point = _gateway_for_zone(zone, params)
     else:
-        access_point = ""
+        access_point = params["network"]["devices"]["core"]["name"]
 
     criticality = profile["criticite"]
     if alarm_capable:
         criticality = params["catalogue"]["alarm_sensor_criticality"]
 
-    vlan = params["network"]["vlans"][profile["vlan"]]["id"]
+    if profile["vlan"] == "zone_specific":
+        vlan = profile["vlan_by_zone"][zone]
+    else:
+        vlan = params["network"]["vlans"][profile["vlan"]]["id"]
     return {
-        "id": _device_id(device_type, instance, params),
-        "type": device_type,
+        "id": _device_id(device_type, zone, instance, params),
+        "type": TYPE_LABELS[device_type],
         "zone": zone,
         "x_m": x_m,
         "y_m": y_m,
@@ -182,9 +245,11 @@ def _make_row(device_type, instance, zone, position_index, params, rng):
 def generate_catalogue(params):
     _validate_distribution(params)
     rng = random.Random(params["catalogue"]["seed"])
-    instance_counts = {device_type: 0 for device_type in params["catalogue"]["profiles"]}
+    total_instance_counts = {
+        device_type: 0 for device_type in params["catalogue"]["profiles"]
+    }
     zone_type_instance_counts = {
-        zone: {device_type: 0 for device_type in instance_counts}
+        zone: {device_type: 0 for device_type in total_instance_counts}
         for zone in params["equipment"]["zone_type_counts"]
     }
     rows = []
@@ -199,14 +264,14 @@ def generate_catalogue(params):
                 if count_key == inventory_key
             )
             for _ in range(count):
-                instance_counts[device_type] += 1
                 zone_type_instance_counts[zone][device_type] += 1
+                total_instance_counts[device_type] += 1
                 rows.append(
                     _make_row(
                         device_type,
-                        instance_counts[device_type],
+                        zone_type_instance_counts[zone][device_type],
+                        total_instance_counts[device_type],
                         zone,
-                        zone_type_instance_counts[zone][device_type] - 1,
                         params,
                         rng,
                     )
