@@ -1,4 +1,4 @@
-"""Page de gestion des priorités de trafic."""
+"""Page de priorisation du trafic."""
 
 import streamlit as st
 

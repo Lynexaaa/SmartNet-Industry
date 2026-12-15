@@ -1,4 +1,4 @@
-"""Seeded factory-state generator and scenario injectors."""
+"""Generate factory states and apply scenarios."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def rssi(
     ap: pd.DataFrame | pd.Series | dict[str, Any] | None = None,
     seed: int | None = None,
 ) -> pd.DataFrame:
-    """Return log-distance RSSI values calibrated at AP radii with Gaussian noise."""
+    """Return an RSSI DataFrame from the supplied or loaded client and AP coordinates."""
     params = load_params()
     if seed is None:
         seed = params["catalogue"]["seed"]
@@ -244,7 +244,7 @@ def ap_state(
     state: dict[str, Any] | None = None,
     seed: int | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Calculate clients and radio/load metrics for every configured AP."""
+    """Return AP client, radio, and load metrics for the supplied or baseline state."""
     if state is None:
         state = baseline_state(seed)
     return _calculate_ap_state(state, load_params())
@@ -291,7 +291,7 @@ def _base_state(seed: int, params: dict[str, Any], catalogue: pd.DataFrame):
 
 
 def baseline_state(seed: int | None = None) -> dict[str, Any]:
-    """Generate the initial factory state using the configured default seed."""
+    """Return the initial state for a seed, or use the configured seed."""
     params = load_params()
     catalogue = load_catalogue()
     if seed is None:
@@ -338,7 +338,7 @@ def _begin_scenario(state: dict[str, Any], scenario_id: str) -> dict[str, Any]:
 
 
 def apply_s1(state: dict[str, Any]) -> dict[str, Any]:
-    """Start video on production cameras and terminals for the F1 load case."""
+    """Copy the state, add production video flows, and return it."""
     next_state = _begin_scenario(state, "S1")
     params = load_params()
     catalogue = load_catalogue()
@@ -377,7 +377,7 @@ def apply_s1(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def apply_s2(state: dict[str, Any]) -> dict[str, Any]:
-    """Add the battery-temperature sensor case from the configured scenario."""
+    """Copy the state, apply the battery sensor scenario, and return it."""
     next_state = _begin_scenario(state, "S2")
     params = load_params()
     scenario = params["scenarios"]["S2"]
@@ -413,7 +413,7 @@ def apply_s2(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def apply_s3(state: dict[str, Any]) -> dict[str, Any]:
-    """Take the configured AP-STOCK switch link and its clients offline."""
+    """Copy the state, take AP-STOCK and its clients offline, and return it."""
     next_state = _begin_scenario(state, "S3")
     params = load_params()
     topology = load_topologie()
@@ -450,7 +450,7 @@ def apply_s3(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def apply_s4(state: dict[str, Any]) -> dict[str, Any]:
-    """Fail the configured SW-CORE link to the monitoring server."""
+    """Copy the state, fail the monitoring-server link, and return it."""
     next_state = _begin_scenario(state, "S4")
     params = load_params()
     topology = load_topologie()
@@ -483,7 +483,7 @@ def apply_s4(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def apply_s5(state: dict[str, Any]) -> dict[str, Any]:
-    """Raise an alarm while camera video uses a saturated production AP."""
+    """Copy the state, add an alarm and saturated camera traffic, and return it."""
     next_state = _begin_scenario(state, "S5")
     params = load_params()
     catalogue = load_catalogue()

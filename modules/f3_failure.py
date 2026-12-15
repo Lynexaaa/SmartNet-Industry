@@ -1,4 +1,4 @@
-"""Failure analysis and recovery planning module."""
+"""F3 failure analysis and recovery planning."""
 
 
 def construire_graphe():

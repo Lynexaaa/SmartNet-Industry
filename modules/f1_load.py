@@ -1,4 +1,4 @@
-"""Load scoring, congestion detection, and reallocation proposals."""
+"""F1 load scoring, congestion checks, and client reallocation."""
 
 
 def score_charge():

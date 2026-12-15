@@ -1,4 +1,4 @@
-"""Page de détection et de reprise après panne."""
+"""Page de suivi des pannes et reprises."""
 
 import streamlit as st
 

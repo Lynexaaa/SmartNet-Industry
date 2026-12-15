@@ -1,4 +1,4 @@
-"""Load and validate project configuration and data files."""
+"""Load project settings and data files."""
 
 import json
 from pathlib import Path
@@ -32,7 +32,7 @@ CATALOGUE_COLUMNS = (
 
 
 def load_params() -> dict[str, Any]:
-    """Load the central YAML parameters."""
+    """Read and return the project parameters."""
     with PARAMS_PATH.open(encoding="utf-8") as params_file:
         params = yaml.safe_load(params_file)
     if not isinstance(params, dict):
@@ -41,7 +41,7 @@ def load_params() -> dict[str, Any]:
 
 
 def load_catalogue() -> pd.DataFrame:
-    """Load the catalogue and enforce its documented column schema."""
+    """Read the catalogue, check its columns, and return a DataFrame."""
     catalogue = pd.read_csv(
         CATALOGUE_PATH,
         true_values=["true"],
@@ -57,7 +57,7 @@ def load_catalogue() -> pd.DataFrame:
 
 
 def load_topologie() -> dict[str, Any]:
-    """Load the network topology JSON document."""
+    """Read and return the network topology."""
     with TOPOLOGIE_PATH.open(encoding="utf-8") as topology_file:
         topology = json.load(topology_file)
     if not isinstance(topology, dict):

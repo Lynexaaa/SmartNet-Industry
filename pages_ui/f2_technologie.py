@@ -1,4 +1,4 @@
-"""Page de recommandation des technologies."""
+"""Page de choix des technologies radio."""
 
 import streamlit as st
 

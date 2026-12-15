@@ -1,4 +1,4 @@
-"""Page de suivi de la charge."""
+"""Page de suivi de la charge réseau."""
 
 import streamlit as st
 

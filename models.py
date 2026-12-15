@@ -1,4 +1,4 @@
-"""Shared data models for the adaptive wireless network."""
+"""Data models for the factory network."""
 
 from dataclasses import dataclass
 from datetime import datetime

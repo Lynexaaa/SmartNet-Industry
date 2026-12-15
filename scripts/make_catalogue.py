@@ -1,4 +1,4 @@
-"""Generate the reproducible equipment catalogue from config/params.yaml."""
+"""Build the equipment catalogue from config/params.yaml."""
 
 import csv
 import math

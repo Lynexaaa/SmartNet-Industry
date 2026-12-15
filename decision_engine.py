@@ -1,1 +1,1 @@
-"""Decision engine entry point for the project."""
+"""Coordinate the F1-F4 decision policies."""

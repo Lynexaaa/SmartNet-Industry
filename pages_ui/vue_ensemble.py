@@ -1,4 +1,4 @@
-"""Vue d'ensemble du réseau et de sa charge initiale."""
+"""Page de synthèse du réseau et de sa charge."""
 
 import plotly.express as px
 import streamlit as st

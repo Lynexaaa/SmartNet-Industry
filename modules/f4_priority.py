@@ -1,4 +1,4 @@
-"""Traffic prioritization and queue simulation module."""
+"""F4 traffic priorities and queue simulation."""
 
 
 def classer_flux():

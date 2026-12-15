@@ -1,4 +1,4 @@
-"""Streamlit application entry point for the project."""
+"""Run the Streamlit dashboard."""
 
 import plotly.express as px
 import streamlit as st
