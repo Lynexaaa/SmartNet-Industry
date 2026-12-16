@@ -35,3 +35,6 @@ For P3, "guaranteed 25" means the remainder in normal conditions, not a fixed
 
 The PDF example uses AF31 for supervision. This project uses AF41/P1 for
 machines and AGVs, and AF31/P2 for sensors and terminals.
+
+ACLs end in implicit deny; do not apply them as access-groups, and use only to count matches with `show access-lists`.
+Apply on Gi1/0/6 (toward SRV-01) and test with a PDU that sets DSCP; if unsupported, S5 stays Python-only.
