@@ -577,6 +577,7 @@ f3:
   mttr_target_s: 60 # Source: PDF H.1 KPI target.
 
 f4:
+  ap_uplink_capacity_mbps: 20 # Assumption: four cameras average 5 Mbps each.
   classes:
     P0:
       traffic: [alarms, security_alerts] # Source: diagram D9.

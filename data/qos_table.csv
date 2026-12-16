@@ -1,0 +1,8 @@
+equipment_type,class,dscp,dscp_decimal,wmm_category,guaranteed_share_percent,cap_percent
+security_alarm,P0,EF,46,AC_VO,,10
+machine,P1,AF41,34,AC_VI,35,
+agv,P1,AF41,34,AC_VI,35,
+sensor,P2,AF31,26,AC_BE,30,
+terminal,P2,AF31,26,AC_BE,30,
+camera,P3,CS1,8,AC_BK,25,20
+update,P3,CS1,8,AC_BK,25,20
