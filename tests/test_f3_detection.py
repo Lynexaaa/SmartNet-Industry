@@ -11,7 +11,7 @@ def graph():
 
 def test_default_f3_params_use_params_yaml(graph):
     log, mttd = detecter_panne(graph, "AP-STOCK", 3)
-    assert mttd == 7
+    assert mttd == 27
     assert log[-1].state == "DOWN"
 
 

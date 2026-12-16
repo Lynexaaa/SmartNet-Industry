@@ -45,6 +45,10 @@ factory:
   # CONFLICT: The roadmap PDF has four zones and a backup AP; Maram and D1-D2
   # use three zones and three APs. Follow Maram's topology.
 
+packet_tracer:
+  overload_clients: 12
+  ap_capacity_clients: 15
+
 equipment:
   total: 50 # Source: Maram's document.
   counts:
@@ -564,15 +568,12 @@ f2:
   # weighted 1-5 notes by 5 * sum(importance). Follow D7.
 
 f3:
-  failures_to_declare: 2 # CHANGED from 3; Source: selected alternative for Maram's <15 s target.
-  probe_period_s: 5 # CHANGED from 10; Source: selected alternative for Maram's <15 s target.
-  mttd_target_s: 15 # CHANGED from 30; Source: Maram's document requires detection in <15 s.
-  # 2 x 5 s = 10 s; 3 x 4 s = 12 s also works.
-  # 3 x 5 s = 15 s, so it misses the strict <15 s target.
-  # CONFLICT: D8 uses 10 s probes and 3 failures (<30 s); this uses 2 x 5 s
-  # to meet Maram's <15 s target.
+  failures_to_declare: 3 # Source: D8.
+  probe_period_s: 10 # Source: D8.
+  mttd_target_s: 30 # Source: D8 (<30 s, with phase-dependent detection time).
   alternative_ap_rssi_min_dbm: -75 # Source: diagram D8.
   alternative_ap_load_max: 0.85 # Source: diagram D8.
+  reconnection_delay_s: 15 # User-selected fixed delay for MTTR.
   mttr_target_s: 60 # Source: PDF H.1 KPI target.
 
 f4:

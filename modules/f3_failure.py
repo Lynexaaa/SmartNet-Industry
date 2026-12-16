@@ -4,12 +4,14 @@ import json
 import math
 from collections import namedtuple
 from collections.abc import Mapping, Sequence
+from copy import deepcopy
 from pathlib import Path
 
 import networkx as nx
 import simpy
 
-from loaders import load_params
+from loaders import load_catalogue, load_params, load_topologie
+from modules.f1_load import score_charge
 
 
 EventLogEntry = namedtuple("EventLogEntry", ("time", "element", "state"))
@@ -91,8 +93,13 @@ def construire_graphe(topologie, catalogue):
         graph.add_node(
             equipment_id,
             type=node.get("node_type"),
+            category=node.get("category"),
             zone=node.get("zone", catalogue_row.get("zone")),
             criticite=node.get("criticite", catalogue_row.get("criticite")),
+            mode_acces=catalogue_row.get("mode_acces"),
+            ap=catalogue_row.get("ap", node.get("ap")),
+            vlan=node.get("vlan", catalogue_row.get("vlan")),
+            ssid=node.get("ssid"),
             state="OK",
         )
 
@@ -268,9 +275,337 @@ def detecter_panne(
     return DetectionResult(event_log, mttd)
 
 
-def analyser_impact():
-    raise NotImplementedError
+def analyser_impact(graph, element_en_panne):
+    """Return equipment that loses its path to SRV-01 after a failure."""
+    if not isinstance(graph, nx.Graph):
+        raise TypeError("graph must be a NetworkX graph")
+
+    failed_kind, failed_id = _resolve_element(graph, element_en_panne)
+    remaining_graph = graph.copy()
+    if failed_kind == "node":
+        remaining_graph.remove_node(failed_id)
+    else:
+        remaining_graph.remove_edge(*failed_id)
+
+    server_id = "SRV-01"
+    server_available = server_id in remaining_graph
+    reachable = (
+        nx.node_connected_component(remaining_graph, server_id)
+        if server_available
+        else set()
+    )
+    impacted = []
+    for equipment_id, attributes in graph.nodes(data=True):
+        if attributes.get("category") != "equipment":
+            continue
+        if equipment_id == failed_id and failed_kind == "node":
+            loses_path = True
+        else:
+            loses_path = not server_available or equipment_id not in reachable
+        if loses_path:
+            impacted.append(
+                {
+                    "id": equipment_id,
+                    "criticite": attributes.get("criticite", 0) or 0,
+                    "zone": attributes.get("zone"),
+                }
+            )
+
+    return sorted(
+        impacted,
+        key=lambda item: (-float(item["criticite"]), item["id"]),
+    )
 
 
-def proposer_reprise():
-    raise NotImplementedError
+def _read_rssi(matrix, equipment_id, ap_id):
+    try:
+        if hasattr(matrix, "loc"):
+            value = matrix.loc[equipment_id, ap_id]
+        else:
+            value = matrix[equipment_id][ap_id]
+    except (KeyError, IndexError, TypeError):
+        return None
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            return None
+    value = float(value)
+    return value if math.isfinite(value) else None
+
+
+def _ethernet_link_is_up(attributes, link_states):
+    link_id = attributes.get("id")
+    state = link_states.get(link_id, attributes.get("state", "OK"))
+    return str(state).lower() not in {"down", "failed", "suspect", "false"}
+
+
+def _has_working_wired_uplink(topology_graph, state, ap_id, core_id):
+    link_states = state.get("link_states", {})
+    wired_graph = nx.Graph()
+    wired_graph.add_nodes_from(topology_graph.nodes)
+    for source, destination, attributes in topology_graph.edges(data=True):
+        if (
+            attributes.get("type") == "ethernet"
+            and _ethernet_link_is_up(attributes, link_states)
+        ):
+            wired_graph.add_edge(source, destination)
+    return (
+        ap_id in wired_graph
+        and core_id in wired_graph
+        and nx.has_path(wired_graph, ap_id, core_id)
+    )
+
+
+def _projected_ap_metrics(state, ap_id, equipment_id, client_rssi, params):
+    ap_metrics = state["aps"][ap_id]
+    current_clients = ap_metrics.get("clients")
+    if current_clients is None:
+        current_clients = [
+            client
+            for client, associated_ap in state.get("client_to_ap", {}).items()
+            if associated_ap == ap_id
+        ]
+    projected_clients = list(dict.fromkeys(current_clients))
+    if equipment_id not in projected_clients:
+        projected_clients.append(equipment_id)
+
+    matrix = state["rssi_matrix"]
+    rssi_values = [
+        _read_rssi(matrix, client, ap_id)
+        for client in projected_clients
+        if client != equipment_id
+    ]
+    rssi_values = [value for value in rssi_values if value is not None]
+    rssi_values.append(client_rssi)
+    mean_rssi = sum(rssi_values) / len(rssi_values)
+
+    throughput = 0.0
+    for flow in state.get("flows_per_equipment", {}).get(equipment_id, []):
+        throughput += float(flow["throughput_mbps"])
+    for flow in state.get("scenario_flows", []):
+        if flow.get("equipment_id") == equipment_id:
+            throughput += float(flow["throughput_mbps"])
+    throughput += float(ap_metrics["throughput_mbps"])
+
+    capacity = float(ap_metrics["capacity_mbps"])
+    if not math.isfinite(capacity) or capacity <= 0:
+        raise ValueError(f"AP {ap_id} must have positive finite capacity")
+    projected = {
+        "client_count": len(projected_clients),
+        "clients": projected_clients,
+        "throughput_mbps": throughput,
+        "capacity_mbps": capacity,
+        "channel_utilisation": min(1.0, throughput / capacity),
+        "mean_rssi_dbm": mean_rssi,
+        "retransmission_rate": min(
+            1.0,
+            max(0.0, params["f1"]["rssi_min_dbm"] - mean_rssi)
+            / params["simulation"]["retransmission_signal_range_db"],
+        ),
+    }
+    projected["load"] = score_charge(projected)
+    return projected
+
+
+def _detection_time_s(state, params):
+    for key in ("mttd_s", "detection_time_s", "mttd"):
+        value = state.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            value = float(value)
+            if math.isfinite(value) and value >= 0:
+                return value
+    return (
+        params["f3"]["probe_period_s"]
+        * params["f3"]["failures_to_declare"]
+    )
+
+
+def proposer_reprise(state, impactes):
+    """Propose safe Wi-Fi reconnections without applying them to state."""
+    if not isinstance(state, Mapping) or not isinstance(state.get("aps"), Mapping):
+        raise ValueError("state must contain an AP mapping")
+    if not isinstance(impactes, Sequence) or isinstance(impactes, (str, bytes)):
+        raise TypeError("impactes must be a sequence")
+
+    params = load_params()
+    catalogue = load_catalogue()
+    catalogue_by_id = catalogue.set_index("id")
+    topology_graph = construire_graphe(load_topologie(), catalogue)
+    core_id = params["network"]["devices"]["core"]["name"]
+    ap_params = params["network"]["wifi"]["access_points"]
+    rssi_min = params["f3"]["alternative_ap_rssi_min_dbm"]
+    max_load = params["f3"]["alternative_ap_load_max"]
+    proposals = []
+    working_state = deepcopy(state)
+
+    normalized_impactes = []
+    for item in impactes:
+        if isinstance(item, str):
+            equipment_id = item
+            details = {}
+        elif isinstance(item, Mapping):
+            equipment_id = item.get("id", item.get("equipment_id"))
+            details = item
+        else:
+            raise TypeError("Each impacted item must be an ID or a mapping")
+        if not isinstance(equipment_id, str):
+            raise ValueError("Each impacted item must contain an equipment ID")
+        if equipment_id not in catalogue_by_id.index:
+            raise KeyError(f"Unknown impacted equipment: {equipment_id}")
+        row = catalogue_by_id.loc[equipment_id]
+        criticality = details.get("criticite", row["criticite"])
+        if isinstance(criticality, bool) or not isinstance(criticality, (int, float)):
+            criticality = float(criticality)
+        normalized_impactes.append(
+            (equipment_id, float(criticality), row, details)
+        )
+    normalized_impactes.sort(key=lambda item: (-item[1], item[0]))
+
+    for equipment_id, criticality, row, details in normalized_impactes:
+        current_ap = working_state.get("client_to_ap", {}).get(equipment_id, row["ap"])
+        proposal = {
+            "equipement": equipment_id,
+            "criticite": criticality,
+            "zone": details.get("zone", row["zone"]),
+            "ap_actuel": current_ap,
+            "ap_propose": None,
+            "statut": "non récupérable, intervention requise",
+            "rssi_dbm": None,
+            "charge_apres": None,
+            "candidats": [],
+            "clients_apres": None,
+            "rebalancer_f1": False,
+            "surcharge_clients": False,
+        }
+
+        if (
+            row["mode_acces"] != "wifi"
+            or equipment_id not in working_state.get("client_to_ap", {})
+        ):
+            proposals.append(proposal)
+            continue
+
+        valid_candidates = []
+        for ap_id, ap_metrics in working_state["aps"].items():
+            if ap_id == current_ap or ap_id not in ap_params:
+                continue
+            if str(ap_metrics.get("status", "up")).lower() != "up":
+                continue
+            if str(
+                working_state.get("access_point_status", {}).get(ap_id, "up")
+            ).lower() != "up":
+                continue
+            if not _has_working_wired_uplink(
+                topology_graph,
+                working_state,
+                ap_id,
+                core_id,
+            ):
+                continue
+            target_rssi = _read_rssi(
+                working_state["rssi_matrix"],
+                equipment_id,
+                ap_id,
+            )
+            if target_rssi is None or target_rssi < rssi_min:
+                continue
+
+            projected_metrics = _projected_ap_metrics(
+                working_state,
+                ap_id,
+                equipment_id,
+                target_rssi,
+                params,
+            )
+            projected_load = projected_metrics["load"]
+            if projected_load > max_load:
+                continue
+
+            valid_candidates.append(
+                {
+                    "ap": ap_id,
+                    "rssi_dbm": target_rssi,
+                    "charge_apres": projected_load,
+                    "clients_apres": projected_metrics["client_count"],
+                    "metrics": projected_metrics,
+                }
+            )
+
+        proposal["candidats"] = [
+            {
+                key: value
+                for key, value in candidate.items()
+                if key != "metrics"
+            }
+            for candidate in valid_candidates
+        ]
+        if valid_candidates:
+            selected = max(
+                valid_candidates,
+                key=lambda candidate: (
+                    candidate["rssi_dbm"],
+                    -candidate["charge_apres"],
+                ),
+            )
+            ap_id = selected["ap"]
+            projected_metrics = selected["metrics"]
+            projected_load = selected["charge_apres"]
+            target_network = ap_params[ap_id]
+            clients_after = selected["clients_apres"]
+            working_state["aps"][ap_id].update(projected_metrics)
+            working_state["client_to_ap"][equipment_id] = ap_id
+            proposal.update(
+                {
+                    "ap_propose": ap_id,
+                    "statut": "reconnexion proposée",
+                    "rssi_dbm": selected["rssi_dbm"],
+                    "charge_apres": projected_load,
+                    "clients_apres": clients_after,
+                    "ssid_propose": target_network["ssid"],
+                    "vlan_propose": target_network["vlan"],
+                    "dhcp_action": "request_new_address",
+                    "rebalancer_f1": projected_load > 0.80,
+                    "surcharge_clients": (
+                        clients_after > params["packet_tracer"]["overload_clients"]
+                    ),
+                }
+            )
+        proposals.append(proposal)
+
+    total = len(proposals)
+    recovered = sum(item["ap_propose"] is not None for item in proposals)
+    critical_threshold = params["f2"]["criticality_warning_threshold"]
+    critical = [
+        item
+        for item in proposals
+        if item["criticite"] >= critical_threshold
+    ]
+    critical_recovered = sum(
+        item["ap_propose"] is not None for item in critical
+    )
+    metrics = {
+        "mttr_s": (
+            _detection_time_s(state, params)
+            + params["f3"]["reconnection_delay_s"]
+        ),
+        "pourcentage_recupere": 100.0 * recovered / total if total else 0.0,
+        "pourcentage_equipements_critiques_recuperes_en_premier": (
+            100.0 * critical_recovered / len(critical) if critical else 0.0
+        ),
+        "propositions_non_executees": True,
+    }
+    has_unrecoverable = recovered < total
+    return {
+        "propositions": proposals,
+        "alerte_technicien": (
+            "Intervention requise pour un ou plusieurs équipements non récupérables."
+            if has_unrecoverable
+            else None
+        ),
+        "escalate_to_F4": has_unrecoverable,
+        "mode_degrade": has_unrecoverable,
+        "f4_action": "cap_P3" if has_unrecoverable else None,
+        "metrics": metrics,
+    }

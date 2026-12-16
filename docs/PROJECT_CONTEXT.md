@@ -72,9 +72,9 @@ timer, separate from the MAPE-K cycle. The knowledge base holds the inventory,
 thresholds, technology notes, QoS rules, and history. In default recommendation
 mode, a technician validates or rejects a recommendation. In simulation mode,
 the recommendation is applied to the model and measurements are compared
-before and after. The selected F3 plan is 2 failed probes at 5-second
-intervals against the 15-second target; its divergence from D8 is documented
-in `config/params.yaml`.
+before and after. The selected F3 plan follows D8: 3 failed probes at 10-second
+intervals against the 30-second target. A fixed 15-second reconnection delay
+is used for MTTR.
 
 Keep scenarios S1-S5 as defined in the project plan. Our S1 (F1 load
 imbalance, initial loads 10/6/6) maps to Maram's S2. Our S3 (AP-STOCK failure
