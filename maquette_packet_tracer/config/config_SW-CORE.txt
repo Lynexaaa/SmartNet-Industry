@@ -1,0 +1,71 @@
+enable
+configure terminal
+hostname SW-CORE
+ip routing
+
+vlan 10
+ name PRODUCTION
+vlan 20
+ name STOCKAGE
+vlan 30
+ name SUPERVISION
+vlan 40
+ name IOT
+vlan 99
+ name ADMIN
+
+interface vlan 10
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+interface vlan 20
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+interface vlan 30
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+interface vlan 40
+ ip address 192.168.40.1 255.255.255.0
+ no shutdown
+interface vlan 99
+ ip address 192.168.99.1 255.255.255.0
+ no shutdown
+
+interface gi1/0/1
+ switchport mode access
+ switchport access vlan 10
+interface gi1/0/2
+ switchport mode access
+ switchport access vlan 20
+interface gi1/0/3
+ switchport mode access
+ switchport access vlan 30
+interface range gi1/0/4 - 5
+ switchport mode access
+ switchport access vlan 40
+interface range gi1/0/6 - 7
+ switchport mode access
+ switchport access vlan 30
+
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp excluded-address 192.168.20.1 192.168.20.20
+ip dhcp excluded-address 192.168.30.1 192.168.30.20
+ip dhcp excluded-address 192.168.40.1 192.168.40.20
+
+ip dhcp pool PROD
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.30.10
+ip dhcp pool STOCK
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.30.10
+ip dhcp pool SUP
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.30.10
+ip dhcp pool IOT
+ network 192.168.40.0 255.255.255.0
+ default-router 192.168.40.1
+ dns-server 192.168.30.10
+end
+write memory

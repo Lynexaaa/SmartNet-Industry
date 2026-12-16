@@ -1,0 +1,54 @@
+id_source,port_source,id_destination,port_destination,type_liaison,cable_ou_ssid,vlan
+SW-CORE,Gi1/0/1,AP-PROD,Port 0,Filaire,Copper Straight-Through,10
+SW-CORE,Gi1/0/2,AP-STOCK,Port 0,Filaire,Copper Straight-Through,20
+SW-CORE,Gi1/0/3,AP-SUP,Port 0,Filaire,Copper Straight-Through,30
+SW-CORE,Gi1/0/4,GW-IOT-1,Port 0,Filaire,Copper Straight-Through,40
+SW-CORE,Gi1/0/5,GW-IOT-2,Port 0,Filaire,Copper Straight-Through,40
+SW-CORE,Gi1/0/6,SRV-01,FastEthernet0,Filaire,Copper Straight-Through,30
+SW-CORE,Gi1/0/7,SRV-02,FastEthernet0,Filaire,Copper Straight-Through,30
+PROD-MACH-01,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-MACH-02,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-MACH-03,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-MACH-04,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-AGV-01,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-AGV-02,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-CAM-01,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-CAM-02,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-TERM-01,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+PROD-TERM-02,Wireless0,AP-PROD,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-PROD / WPA2-PSK,10
+STOCK-MACH-01,Wireless0,AP-STOCK,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-STOCK / WPA2-PSK,20
+STOCK-MACH-02,Wireless0,AP-STOCK,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-STOCK / WPA2-PSK,20
+STOCK-AGV-01,Wireless0,AP-STOCK,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-STOCK / WPA2-PSK,20
+STOCK-AGV-02,Wireless0,AP-STOCK,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-STOCK / WPA2-PSK,20
+STOCK-CAM-01,Wireless0,AP-STOCK,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-STOCK / WPA2-PSK,20
+STOCK-TERM-01,Wireless0,AP-STOCK,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-STOCK / WPA2-PSK,20
+SUP-CAM-01,Wireless0,AP-SUP,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-SUP / WPA2-PSK,30
+SUP-TERM-01,Wireless0,AP-SUP,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-SUP / WPA2-PSK,30
+SUP-TERM-02,Wireless0,AP-SUP,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-SUP / WPA2-PSK,30
+SUP-TERM-03,Wireless0,AP-SUP,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-SUP / WPA2-PSK,30
+SUP-TERM-04,Wireless0,AP-SUP,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-SUP / WPA2-PSK,30
+SUP-TERM-05,Wireless0,AP-SUP,Port 1,Sans fil (Wi-Fi),SSID INDUSTRIE-SUP / WPA2-PSK,30
+PROD-SENS-01,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-02,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-03,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-04,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-05,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-06,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-07,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-08,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-09,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-10,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-11,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+PROD-SENS-12,Wireless0,GW-IOT-1,Port 1,Sans fil (Wi-Fi),SSID IOT-GW1 / WPA2-PSK,40
+STOCK-SENS-01,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+STOCK-SENS-02,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+STOCK-SENS-03,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+STOCK-SENS-04,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+STOCK-SENS-05,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+STOCK-SENS-06,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+STOCK-SENS-07,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+STOCK-SENS-08,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+SUP-SENS-01,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+SUP-SENS-02,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+SUP-SENS-03,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40
+SUP-SENS-04,Wireless0,GW-IOT-2,Port 1,Sans fil (Wi-Fi),SSID IOT-GW2 / WPA2-PSK,40

@@ -1,0 +1,51 @@
+id,type,zone,x_m,y_m,ap,vlan,alimentation,debit_kbps,latence_ms,frequence_s,mobilite,criticite,mode_acces,alarm_capable,ssid,port_switch,ip,modele_pt
+PROD-SENS-01,capteur,production,22.81,8.78,GW-IOT-1,40,pile,0.67,,11.0,fixe,5,gateway,True,IOT-GW1,,DHCP,Temperature Monitor
+PROD-SENS-02,capteur,production,45.87,8.78,GW-IOT-1,40,pile,0.76,,25.0,fixe,5,gateway,True,IOT-GW1,,DHCP,Motion Detector
+PROD-SENS-03,capteur,production,52.87,20.88,GW-IOT-1,40,pile,0.3,,57.0,fixe,5,gateway,True,IOT-GW1,,DHCP,Smoke Detector
+PROD-SENS-04,capteur,production,14.84,32.91,GW-IOT-1,40,pile,0.19,,57.0,fixe,5,gateway,True,IOT-GW1,,DHCP,Temperature Monitor
+PROD-SENS-05,capteur,production,22.81,32.91,GW-IOT-1,40,pile,0.89,,15.0,fixe,5,gateway,True,IOT-GW1,,DHCP,Motion Detector
+PROD-SENS-06,capteur,production,45.87,47.02,GW-IOT-1,40,pile,0.63,,12.0,fixe,5,gateway,True,IOT-GW1,,DHCP,Smoke Detector
+PROD-SENS-07,capteur,production,14.84,59.06,GW-IOT-1,40,pile,0.13,,23.0,fixe,2,gateway,False,IOT-GW1,,DHCP,Temperature Monitor
+PROD-SENS-08,capteur,production,37.84,59.06,GW-IOT-1,40,pile,0.31,,48.0,fixe,2,gateway,False,IOT-GW1,,DHCP,Motion Detector
+PROD-SENS-09,capteur,production,45.87,59.06,GW-IOT-1,40,pile,0.12,,22.0,fixe,2,gateway,False,IOT-GW1,,DHCP,Smoke Detector
+PROD-SENS-10,capteur,production,6.8,71.15,GW-IOT-1,40,pile,0.74,,54.0,fixe,2,gateway,False,IOT-GW1,,DHCP,Temperature Monitor
+PROD-SENS-11,capteur,production,37.84,71.15,GW-IOT-1,40,pile,0.58,,24.0,fixe,2,gateway,False,IOT-GW1,,DHCP,Motion Detector
+PROD-SENS-12,capteur,production,45.87,71.15,GW-IOT-1,40,pile,0.5,,27.0,fixe,2,gateway,False,IOT-GW1,,DHCP,Smoke Detector
+PROD-MACH-01,machine,production,22.78,47.06,AP-PROD,10,secteur,1757.0,1.0,,fixe,4,wifi,False,INDUSTRIE-PROD,,DHCP,Laptop-PT
+PROD-MACH-02,machine,production,20.0,20.0,AP-PROD,10,secteur,1654.0,21.0,,fixe,4,wifi,False,INDUSTRIE-PROD,,DHCP,Laptop-PT
+PROD-MACH-03,machine,production,37.81,20.91,AP-PROD,10,secteur,1529.0,55.0,,fixe,4,wifi,False,INDUSTRIE-PROD,,DHCP,Laptop-PT
+PROD-MACH-04,machine,production,52.84,59.09,AP-PROD,10,secteur,796.0,36.0,,fixe,4,wifi,False,INDUSTRIE-PROD,,DHCP,Laptop-PT
+PROD-AGV-01,agv,production,20.0,30.0,AP-PROD,10,pile,3547.0,14.0,,tres_mobile,4,wifi,False,INDUSTRIE-PROD,,DHCP,Tablet PC-PT
+PROD-AGV-02,agv,production,50.0,25.0,AP-PROD,10,pile,6514.0,7.0,,tres_mobile,4,wifi,False,INDUSTRIE-PROD,,DHCP,Tablet PC-PT
+PROD-CAM-01,camera,production,58.0,36.0,AP-PROD,10,secteur,2759.0,,,fixe,2,wifi,False,INDUSTRIE-PROD,,DHCP,Laptop-PT (renomme CAM)
+PROD-CAM-02,camera,production,58.0,44.0,AP-PROD,10,secteur,5112.0,,,fixe,2,wifi,False,INDUSTRIE-PROD,,DHCP,Laptop-PT (renomme CAM)
+PROD-TERM-01,terminal,production,58.0,40.0,AP-PROD,10,pile,4169.0,,,mobile,3,wifi,False,INDUSTRIE-PROD,,DHCP,Laptop-PT
+PROD-TERM-02,terminal,production,6.77,32.94,AP-PROD,10,pile,12763.0,,,mobile,3,wifi,False,INDUSTRIE-PROD,,DHCP,Laptop-PT
+STOCK-SENS-01,capteur,stockage,67.9,8.78,GW-IOT-2,40,pile,0.85,,48.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Temperature Monitor
+STOCK-SENS-02,capteur,stockage,75.87,8.78,GW-IOT-2,40,pile,0.34,,12.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Motion Detector
+STOCK-SENS-03,capteur,stockage,75.87,20.88,GW-IOT-2,40,pile,0.75,,44.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Smoke Detector
+STOCK-SENS-04,capteur,stockage,83.91,20.88,GW-IOT-2,40,pile,0.21,,34.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Temperature Monitor
+STOCK-SENS-05,capteur,stockage,67.9,32.91,GW-IOT-2,40,pile,0.17,,28.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Motion Detector
+STOCK-SENS-06,capteur,stockage,75.87,59.06,GW-IOT-2,40,pile,0.84,,49.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Smoke Detector
+STOCK-SENS-07,capteur,stockage,83.91,59.06,GW-IOT-2,40,pile,0.89,,33.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Temperature Monitor
+STOCK-SENS-08,capteur,stockage,91.94,71.15,GW-IOT-2,40,pile,0.61,,55.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Motion Detector
+STOCK-MACH-01,machine,stockage,80.0,25.0,AP-STOCK,20,secteur,242.0,6.0,,fixe,4,wifi,False,INDUSTRIE-STOCK,,DHCP,Laptop-PT
+STOCK-MACH-02,machine,stockage,91.91,20.91,AP-STOCK,20,secteur,1454.0,30.0,,fixe,4,wifi,False,INDUSTRIE-STOCK,,DHCP,Laptop-PT
+STOCK-AGV-01,agv,stockage,83.88,8.59,AP-STOCK,20,pile,5741.0,6.0,,tres_mobile,4,wifi,False,INDUSTRIE-STOCK,,DHCP,Tablet PC-PT
+STOCK-AGV-02,agv,stockage,91.91,58.87,AP-STOCK,20,pile,4814.0,7.0,,tres_mobile,4,wifi,False,INDUSTRIE-STOCK,,DHCP,Tablet PC-PT
+STOCK-CAM-01,camera,stockage,83.88,71.19,AP-STOCK,20,secteur,5113.0,,,fixe,2,wifi,False,INDUSTRIE-STOCK,,DHCP,Laptop-PT (renomme CAM)
+STOCK-TERM-01,terminal,stockage,91.91,32.94,AP-STOCK,20,pile,10108.0,,,mobile,3,wifi,False,INDUSTRIE-STOCK,,DHCP,Laptop-PT
+SUP-SENS-01,capteur,supervision,104.45,13.46,GW-IOT-2,40,pile,0.5,,33.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Smoke Detector
+SUP-SENS-02,capteur,supervision,115.46,30.7,GW-IOT-2,40,pile,0.24,,32.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Temperature Monitor
+SUP-SENS-03,capteur,supervision,115.46,48.0,GW-IOT-2,40,pile,0.29,,27.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Motion Detector
+SUP-SENS-04,capteur,supervision,104.45,65.3,GW-IOT-2,40,pile,0.72,,53.0,fixe,2,gateway,False,IOT-GW2,,DHCP,Smoke Detector
+SUP-CAM-01,camera,supervision,110.0,30.0,AP-SUP,30,secteur,7308.0,,,fixe,2,wifi,False,INDUSTRIE-SUP,,DHCP,Laptop-PT (renomme CAM)
+SUP-TERM-01,terminal,supervision,105.0,25.0,AP-SUP,30,pile,3339.0,,,mobile,3,wifi,False,INDUSTRIE-SUP,,DHCP,Laptop-PT
+SUP-TERM-02,terminal,supervision,104.42,22.08,AP-SUP,30,pile,6607.0,,,mobile,3,wifi,False,INDUSTRIE-SUP,,DHCP,Laptop-PT
+SUP-TERM-03,terminal,supervision,104.42,30.73,AP-SUP,30,pile,18502.0,,,mobile,3,wifi,False,INDUSTRIE-SUP,,DHCP,Laptop-PT
+SUP-TERM-04,terminal,supervision,115.43,56.68,AP-SUP,30,pile,9021.0,,,mobile,3,wifi,False,INDUSTRIE-SUP,,DHCP,Laptop-PT
+SUP-TERM-05,terminal,supervision,113.93,64.59,AP-SUP,30,pile,6354.0,,,mobile,3,wifi,False,INDUSTRIE-SUP,,DHCP,Laptop-PT
+SRV-01,serveur,supervision,104.42,48.03,SW-CORE,30,secteur,,,,fixe,5,filaire,False,,Gi1/0/6,192.168.30.10,Server-PT
+SRV-02,serveur,supervision,104.42,56.68,SW-CORE,30,secteur,,,,fixe,5,filaire,False,,Gi1/0/7,192.168.30.11,Server-PT
+GW-IOT-1,passerelle,supervision,115.46,13.46,SW-CORE,40,secteur,,,,fixe,4,filaire,False,,Gi1/0/4,aucune (Access Point),Access Point-PT
+GW-IOT-2,passerelle,supervision,115.46,65.3,SW-CORE,40,secteur,,,,fixe,4,filaire,False,,Gi1/0/5,aucune (Access Point),Access Point-PT
