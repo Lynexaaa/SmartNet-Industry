@@ -26,6 +26,7 @@ change to F3's rules or its generated primary instructions.
 ## S3 – Comparaison avec Packet Tracer
 - Éléments touchés : identiques (les 6 clients Wi-Fi du stockage, aucun capteur).
 - Plan de reprise : Python répartit 4 clients vers AP-SUP et 2 vers AP-PROD (meilleur RSSI, charge cumulée), soit 10 et 12 clients ; Maram reconnecte les 6 vers AP-SUP (12 sur 15). Les deux respectent la limite de 15. Plan Python à confirmer avec Maram et l'encadrant ; celui de Maram est la variante (pt_instructions_S3_variante_maram.csv).
-- Délais : MTTD 29 s, MTTR 44 s (15 s de reconnexion supposées) ; coupure mesurée dans Packet Tracer : <à compléter>.
+- Délais : MTTD 9 s, MTTR 24 s (15 s de reconnexion supposées) ; l'objectif de 15 s est atteint ; coupure mesurée dans Packet Tracer : <à compléter>.
+- Deux sondes toutes les 5 s détectent plus vite mais risquent davantage de fausses alarmes ; la divergence avec D8 (3 sondes toutes les 10 s) est volontaire, à valider avec l'encadrant.
 - S4 : non récupérable sans lien secondaire ; 49 équipements touchés pour SRV-01. Pas de fichier Packet Tracer pour S4 : <à compléter>.
 - Limites : le partage 4+2 dépend du bruit de la graine 42 ; l'objectif de détection de 15 s n'est pas atteint avec 3 sondes toutes les 10 s (29 s), décision à valider.

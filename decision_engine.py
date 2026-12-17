@@ -3,9 +3,11 @@
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 from typing import Any, Literal
+from uuid import uuid4
 
 import pandas as pd
 import simpy
@@ -16,6 +18,7 @@ from modules import f1_load, f2_tech, f3_failure, f4_priority
 
 RecommendationStatus = Literal["pending", "accepted", "rejected"]
 PolicyFunction = Literal["F1", "F2", "F3", "F4"]
+WorkflowMode = Literal["recommandation", "simulation"]
 
 
 @dataclass
@@ -26,12 +29,13 @@ class Recommendation:
     justification: str
     status: RecommendationStatus
     timestamp: float
+    action: dict[str, Any] | None = None
 
 
 class Engine:
     """Maintain project knowledge and coordinate one policy cycle at a time."""
 
-    def __init__(self) -> None:
+    def __init__(self, mode: WorkflowMode = "recommandation") -> None:
         params = load_params()
         inventory = load_catalogue()
         topology = load_topologie()
@@ -56,7 +60,25 @@ class Engine:
         self.findings: dict[str, Any] | None = None
         self.recommendations: list[Recommendation] = []
         self._state: dict[str, Any] | None = None
-        self._recommendation_counter = 0
+        self._simulation_state: dict[str, Any] | None = None
+        self._recommendations_by_id: dict[str, Recommendation] = {}
+        self.history_path = ROOT / "data" / "history.jsonl"
+        self._mode: WorkflowMode = "recommandation"
+        self.mode = mode
+
+    @property
+    def mode(self) -> WorkflowMode:
+        return self._mode
+
+    @mode.setter
+    def mode(self, value: WorkflowMode) -> None:
+        if value not in {"recommandation", "simulation"}:
+            raise ValueError("mode must be recommandation or simulation")
+        self._mode = value
+        if value == "simulation" and self._state is not None:
+            self._simulation_state = deepcopy(self._state)
+        elif value == "recommandation":
+            self._simulation_state = None
 
     def monitor(self, state: Mapping[str, Any]) -> dict[str, Any]:
         """Snapshot network measures and expected sensor-message status."""
@@ -67,6 +89,8 @@ class Engine:
             raise ValueError("state must contain an AP mapping")
 
         self._state = deepcopy(dict(state))
+        if self.mode == "simulation":
+            self._simulation_state = deepcopy(self._state)
         inventory = self.knowledge_base["inventory"]
         sensor_rows = inventory[
             inventory["type"].astype(str).str.lower().str.contains(
@@ -193,18 +217,25 @@ class Engine:
                     "F1",
                     "high",
                     justification,
+                    action={"type": "F1", "proposal": proposal},
                 )
             )
         if (
             self.findings["F1"]["congested_aps"]
             and not f1_result.get("propositions")
         ):
+            congested_names = ", ".join(
+                self.findings["F1"]["congested_aps"]
+            )
+            alert = (
+                f1_result.get("alerte_technicien")
+                or "une réaffectation est à étudier."
+            )
             recommendations.append(
                 self._recommendation(
                     "F1",
                     "high",
-                    f"Congestion détectée sur {', '.join(self.findings['F1']['congested_aps'])}; "
-                    f"{f1_result.get('alerte_technicien') or 'une réaffectation est à étudier.'}",
+                    f"Congestion détectée sur {congested_names}; {alert}",
                 )
             )
 
@@ -218,6 +249,11 @@ class Engine:
                         "critical",
                         f"Panne détectée sur {failure['element']} après "
                         f"{failure['mttd_s']:g} s; vérifier le lien et intervenir.",
+                        action={
+                            "type": "F3",
+                            "element": failure["element"],
+                            "impact": failure["impact"],
+                        },
                     )
                 )
                 continue
@@ -244,7 +280,17 @@ class Engine:
                         else "high"
                     )
                 recommendations.append(
-                    self._recommendation("F3", severity, justification)
+                    self._recommendation(
+                        "F3",
+                        severity,
+                        justification,
+                        action={
+                            "type": "F3",
+                            "element": failure["element"],
+                            "impact": failure["impact"],
+                            "proposal": proposal,
+                        },
+                    )
                 )
 
         f4_result = self.findings["F4"]
@@ -260,6 +306,7 @@ class Engine:
                     "high",
                     f"Congestion F4 détectée sur {details}; appliquer la "
                     "classification P0-P3 et limiter P3 selon les seuils configurés.",
+                    action={"type": "F4"},
                 )
             )
 
@@ -276,6 +323,7 @@ class Engine:
     def recommander_technologie(self, profil: dict[str, Any]) -> dict[str, Any]:
         """Call F2 on demand for a technology profile."""
         result = f2_tech.recommander(profil)
+        result["explication"] = f2_tech.explain(result)
         self.knowledge_base["history"].append(
             {
                 "phase": "F2",
@@ -295,6 +343,325 @@ class Engine:
         self.monitor(state)
         self.analyze()
         return self.plan()
+
+    def _simulate_action(
+        self,
+        state: dict[str, Any],
+        recommendation: Recommendation,
+    ) -> tuple[dict[str, Any], dict[str, Any], bool]:
+        action = recommendation.action
+        if action is None:
+            summary = self._state_summary(state)
+            return state, {
+                "metric": "state",
+                "before": summary,
+                "after": deepcopy(summary),
+            }, False
+
+        action_type = action.get("type")
+        if action_type == "F1":
+            proposal = action.get("proposal")
+            if not isinstance(proposal, Mapping):
+                summary = self._state_summary(state)
+                return state, {
+                    "metric": "state",
+                    "before": summary,
+                    "after": deepcopy(summary),
+                }, False
+            ap_ids = [proposal["ap_actuel"], proposal["ap_propose"]]
+            before = self._ap_loads(state, ap_ids)
+            after_state = deepcopy(state)
+            self._apply_client_move(
+                after_state,
+                proposal["client"],
+                proposal["ap_propose"],
+            )
+            from simulate import _refresh_derived_state
+
+            _refresh_derived_state(after_state)
+            return after_state, {
+                "metric": "load",
+                "before": before,
+                "after": self._ap_loads(after_state, ap_ids),
+            }, True
+
+        if action_type == "F3":
+            proposal = action.get("proposal")
+            impact = action.get("impact", [])
+            impacted_ids = sorted(
+                item["id"] if isinstance(item, Mapping) else str(item)
+                for item in impact
+            )
+            recovered = set(state.get("recovered_clients", []))
+            before_ids = [
+                equipment_id
+                for equipment_id in impacted_ids
+                if equipment_id not in recovered
+            ]
+            after_state = deepcopy(state)
+            if not isinstance(proposal, Mapping) or not proposal.get("ap_propose"):
+                return after_state, {
+                    "metric": "failure_impact",
+                    "before": {
+                        "count": len(before_ids),
+                        "equipment": before_ids,
+                    },
+                    "after": {
+                        "count": len(before_ids),
+                        "equipment": before_ids,
+                    },
+                }, False
+
+            equipment_id = proposal["equipement"]
+            target_ap = proposal["ap_propose"]
+            self._apply_client_move(after_state, equipment_id, target_ap)
+            recovered.add(equipment_id)
+            after_state["recovered_clients"] = sorted(recovered)
+            after_ids = [
+                item_id for item_id in before_ids if item_id != equipment_id
+            ]
+            after_state["failure_impact"] = {
+                "element": action.get("element"),
+                "impacted_equipment": after_ids,
+            }
+            from simulate import _refresh_derived_state
+
+            _refresh_derived_state(after_state)
+            return after_state, {
+                "metric": "failure_impact",
+                "before": {
+                    "count": len(before_ids),
+                    "equipment": before_ids,
+                },
+                "after": {
+                    "count": len(after_ids),
+                    "equipment": after_ids,
+                },
+            }, True
+
+        if action_type == "F4":
+            result = f4_priority.simuler_file(seed=state.get("seed"))
+            before = {
+                class_name: metrics["delivery_rate"]
+                for class_name, metrics in result["fifo"].items()
+            }
+            after = {
+                class_name: metrics["delivery_rate"]
+                for class_name, metrics in result["priority"].items()
+            }
+            after_state = deepcopy(state)
+            after_state["qos_mode"] = "priority"
+            after_state["delivery_rate_by_class"] = after
+            comparison = {
+                "metric": "delivery_rate",
+                "before": before,
+                "after": after,
+                "alarm_metrics": result["metadata"]["alarm_metrics"],
+                "alarm_served_first_within_100ms": result["metadata"][
+                    "alarm_served_first_within_100ms"
+                ],
+                "video_degraded_first": result["metadata"][
+                    "video_degraded_first"
+                ],
+                "priority_loss_rates": {
+                    class_name: metrics["loss_rate"]
+                    for class_name, metrics in result["priority"].items()
+                },
+            }
+            return after_state, {
+                **comparison,
+            }, True
+
+        raise ValueError(f"Unknown recommendation action: {action_type}")
+
+    @staticmethod
+    def _apply_client_move(
+        state: dict[str, Any],
+        equipment_id: str,
+        target_ap: str,
+    ) -> None:
+        if equipment_id not in state.get("client_to_ap", {}):
+            raise ValueError(f"{equipment_id} is not a Wi-Fi client in this state")
+        if target_ap not in state.get("aps", {}):
+            raise ValueError(f"Unknown target AP: {target_ap}")
+        if Engine._is_down(state["aps"][target_ap].get("status", "up")):
+            raise ValueError(f"Target AP is not available: {target_ap}")
+        if Engine._is_down(
+            state.get("access_point_status", {}).get(target_ap, "up")
+        ):
+            raise ValueError(f"Target AP is not available: {target_ap}")
+
+        state["client_to_ap"][equipment_id] = target_ap
+        link_id = f"simulation:{equipment_id}:{target_ap}"
+        state.setdefault("client_link_ids", {})[equipment_id] = link_id
+        state.setdefault("link_states", {})[link_id] = "up"
+        for flows in state.get("flows_per_equipment", {}).values():
+            for flow in flows:
+                if flow.get("equipment_id") == equipment_id:
+                    flow["ap"] = target_ap
+        for flow in state.get("scenario_flows", []):
+            if flow.get("equipment_id") == equipment_id:
+                flow["ap"] = target_ap
+
+    @staticmethod
+    def _ap_loads(
+        state: Mapping[str, Any],
+        ap_ids: Sequence[str],
+    ) -> dict[str, float | None]:
+        return {
+            ap_id: (
+                float(state["aps"][ap_id]["load"])
+                if state["aps"][ap_id].get("load") is not None
+                else None
+            )
+            for ap_id in ap_ids
+        }
+
+    @classmethod
+    def _state_summary(cls, state: Mapping[str, Any]) -> dict[str, Any]:
+        ap_loads = {
+            ap_id: (
+                float(metrics["load"])
+                if metrics.get("load") is not None
+                else None
+            )
+            for ap_id, metrics in state.get("aps", {}).items()
+        }
+        failed_aps = sorted(
+            ap_id
+            for ap_id, status in state.get("access_point_status", {}).items()
+            if cls._is_down(status)
+        )
+        failed_links = sorted(
+            link_id
+            for link_id, status in state.get("link_states", {}).items()
+            if cls._is_down(status)
+        )
+        return {
+            "ap_loads": ap_loads,
+            "failed_access_points": failed_aps,
+            "failed_links": failed_links,
+            "recovered_clients": sorted(state.get("recovered_clients", [])),
+            "qos_mode": state.get("qos_mode", "fifo"),
+            "delivery_rate_by_class": deepcopy(
+                state.get("delivery_rate_by_class", {})
+            ),
+            "alarm_metrics": deepcopy(state.get("alarm_metrics", {})),
+            "failure_impact": deepcopy(state.get("failure_impact", {})),
+        }
+
+    def valider(
+        self,
+        recommendation_id: str,
+        decision: RecommendationStatus,
+        auteur: str,
+    ) -> dict[str, Any]:
+        """Record a technician decision and optionally simulate its action."""
+        if decision not in {"accepted", "rejected"}:
+            raise ValueError("decision must be accepted or rejected")
+        if not isinstance(auteur, str) or not auteur.strip():
+            raise ValueError("auteur must be a non-empty string")
+        recommendation = self._recommendations_by_id.get(recommendation_id)
+        if recommendation is None:
+            raise KeyError(f"Unknown recommendation: {recommendation_id}")
+        if recommendation.status != "pending":
+            raise ValueError(
+                f"Recommendation {recommendation_id} already has a decision"
+            )
+        if self._state is None:
+            raise RuntimeError("run_cycle(state) must run before valider()")
+
+        base_state = (
+            self._simulation_state
+            if self.mode == "simulation" and self._simulation_state is not None
+            else self._state
+        )
+        before_state = deepcopy(base_state)
+        after_state = deepcopy(base_state)
+        applied = False
+        if self.mode == "simulation" and decision == "accepted":
+            after_state, comparison, applied = self._simulate_action(
+                after_state,
+                recommendation,
+            )
+        else:
+            summary = self._state_summary(before_state)
+            comparison = {
+                "metric": "state",
+                "before": summary,
+                "after": deepcopy(summary),
+            }
+
+        event = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "recommendation": recommendation_id,
+            "function": recommendation.function,
+            "decision": decision,
+            "author": auteur.strip(),
+            "state": {
+                "mode": self.mode,
+                "applied": applied,
+                "before": self._state_summary(before_state),
+                "after": self._state_summary(after_state),
+                "comparison": comparison,
+            },
+        }
+        history_path = Path(self.history_path)
+        history_path.parent.mkdir(parents=True, exist_ok=True)
+        with history_path.open("a", encoding="utf-8") as file:
+            file.write(json.dumps(event, ensure_ascii=False) + "\n")
+
+        if self.mode == "simulation" and applied:
+            self._simulation_state = deepcopy(after_state)
+        recommendation.status = decision
+        self.knowledge_base["history"].append(
+            {"phase": "decision", **deepcopy(event)}
+        )
+        return {
+            **event,
+            "applied": applied,
+            "before": comparison["before"],
+            "after": comparison["after"],
+            "state_after": after_state,
+        }
+
+    def historique(
+        self,
+        filtre: Mapping[str, Any] | None = None,
+    ) -> pd.DataFrame:
+        """Read technician decisions as a filterable dashboard DataFrame."""
+        columns = [
+            "timestamp",
+            "recommendation",
+            "function",
+            "decision",
+            "author",
+            "state",
+        ]
+        history_path = Path(self.history_path)
+        if not history_path.exists():
+            frame = pd.DataFrame(columns=columns)
+        else:
+            records = []
+            with history_path.open(encoding="utf-8") as file:
+                for line in file:
+                    if line.strip():
+                        records.append(json.loads(line))
+            frame = pd.DataFrame(records, columns=columns)
+
+        if filtre is None:
+            return frame.reset_index(drop=True)
+        if not isinstance(filtre, Mapping):
+            raise TypeError("filtre must be a mapping")
+        for key, value in filtre.items():
+            column = "author" if key == "auteur" else key
+            if column not in frame.columns:
+                raise KeyError(f"Unknown history field: {key}")
+            if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
+                frame = frame[frame[column].isin(value)]
+            else:
+                frame = frame[frame[column] == value]
+        return frame.reset_index(drop=True)
 
     def _analyze_failures(self, state: Mapping[str, Any]) -> dict[str, Any]:
         graph = f3_failure.construire_graphe(
@@ -377,12 +744,13 @@ class Engine:
         active_alarms = self._active_alarms(state, inventory)
         flow_types = {"P0": "security_alarm"}
         classified_counts = {class_name: 0 for class_name in ("P0", "P1", "P2", "P3")}
+        flow_classifications = {}
         flows = []
         for equipment_flows in state.get("flows_per_equipment", {}).values():
             flows.extend(equipment_flows)
         flows.extend(state.get("scenario_flows", []))
 
-        for flow in flows:
+        for flow_index, flow in enumerate(flows):
             equipment_id = flow.get("equipment_id")
             row = inventory.loc[equipment_id] if equipment_id in inventory.index else None
             traffic_class = flow.get("traffic_class")
@@ -407,6 +775,8 @@ class Engine:
                 temps_s=float(self.env.now),
             )
             classified_counts[classification["class"]] += 1
+            flow_id = flow.get("id", equipment_id or f"flow-{flow_index}")
+            flow_classifications[str(flow_id)] = classification
 
         threshold = self.params["f1"]["load_thresholds"]["congestion"]
         congested_aps = {}
@@ -423,6 +793,7 @@ class Engine:
             "congested_aps": congested_aps,
             "saturated_links": saturated_links,
             "classified_flow_counts": classified_counts,
+            "flow_classifications": flow_classifications,
             "traffic_per_class": deepcopy(state.get("traffic_per_class", {})),
         }
 
@@ -447,18 +818,21 @@ class Engine:
         function: PolicyFunction,
         severity: str,
         justification: str,
+        action: Mapping[str, Any] | None = None,
     ) -> Recommendation:
         if not justification.strip():
             raise ValueError("recommendation justification must not be empty")
-        self._recommendation_counter += 1
-        return Recommendation(
-            id=f"REC-{self._recommendation_counter:04d}",
+        recommendation = Recommendation(
+            id=f"REC-{uuid4().hex}",
             function=function,
             severity=severity,
             justification=justification,
             status="pending",
             timestamp=float(self.env.now),
+            action=deepcopy(dict(action)) if action is not None else None,
         )
+        self._recommendations_by_id[recommendation.id] = recommendation
+        return recommendation
 
     @staticmethod
     def _is_down(status: Any) -> bool:

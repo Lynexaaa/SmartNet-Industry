@@ -1,0 +1,2 @@
+﻿equipement,ap_actuel,ap_propose,ssid,vlan,dhcp_action,clients_attendus_par_ap
+PROD-TERM-01,AP-PROD,AP-STOCK,INDUSTRIE-STOCK,20,request_new_address,AP-PROD:9;AP-STOCK:7;AP-SUP:6

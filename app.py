@@ -11,6 +11,7 @@ from pages_ui import (
     journal,
     vue_ensemble,
 )
+from decision_engine import Engine
 from simulate import baseline_state
 
 
@@ -27,10 +28,13 @@ st.set_page_config(page_title="Réseau sans fil adaptatif", layout="wide")
 
 if "state" not in st.session_state:
     st.session_state["state"] = baseline_state()
+if "engine" not in st.session_state:
+    st.session_state["engine"] = Engine()
 
 st.sidebar.title("Navigation")
 if st.sidebar.button("Réinitialiser"):
     st.session_state["state"] = baseline_state()
+    st.session_state["engine"] = Engine()
 
 page_name = st.sidebar.radio("Page", list(PAGES))
 PAGES[page_name](st.session_state["state"])

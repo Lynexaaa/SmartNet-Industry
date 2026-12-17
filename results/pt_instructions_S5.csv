@@ -1,0 +1,3 @@
+﻿equipement,ap_actuel,ap_propose,ssid,vlan,dhcp_action,clients_attendus_par_ap
+PROD-SENS-01,GW-IOT-1,GW-IOT-1,IOT-GW1,40,,AP-PROD:10;AP-STOCK:6;AP-SUP:6
+PROD-CAM-01,AP-PROD,AP-PROD,INDUSTRIE-PROD,10,,AP-PROD:10;AP-STOCK:6;AP-SUP:6
