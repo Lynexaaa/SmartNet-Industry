@@ -568,9 +568,9 @@ f2:
   # weighted 1-5 notes by 5 * sum(importance). Follow D7.
 
 f3:
-  failures_to_declare: 3 # Source: D8.
-  probe_period_s: 10 # Source: D8.
-  mttd_target_s: 30 # Source: D8 (<30 s, with phase-dependent detection time).
+  failures_to_declare: 2 # Diverges from D8 on purpose.
+  probe_period_s: 5 # Diverges from D8 on purpose.
+  mttd_target_s: 15 # Diverges from D8 on purpose.
   alternative_ap_rssi_min_dbm: -75 # Source: diagram D8.
   alternative_ap_load_max: 0.85 # Source: diagram D8.
   reconnection_delay_s: 15 # User-selected fixed delay for MTTR.

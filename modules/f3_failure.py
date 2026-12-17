@@ -11,10 +11,15 @@ import networkx as nx
 import simpy
 
 from loaders import load_catalogue, load_params, load_topologie
-from modules.f1_load import score_charge
+from modules.policy_metrics import score_charge as _shared_score_charge
 
 
 EventLogEntry = namedtuple("EventLogEntry", ("time", "element", "state"))
+
+
+def score_charge(ap):
+    """Return an AP's weighted load using the shared policy metric."""
+    return _shared_score_charge(ap, load_params()["f1"])
 
 
 class DetectionResult(namedtuple("DetectionResultBase", ("log", "mttd"))):

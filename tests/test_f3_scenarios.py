@@ -25,7 +25,7 @@ def test_s3_reports_exact_impact_and_mttd_range():
     row = s3["summary"]
 
     assert set(row["impacted"].split(";")) == EXPECTED_S3_IMPACT
-    assert 20 < row["MTTD"] <= 30
+    assert 5 < row["MTTD"] <= 10
     assert row["recovered"].split(";") == [
         "STOCK-AGV-01",
         "STOCK-AGV-02",

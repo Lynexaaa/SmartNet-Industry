@@ -9,9 +9,10 @@ def graph():
     return construire_graphe(load_topologie(), load_catalogue())
 
 
-def test_default_f3_params_use_params_yaml(graph):
-    log, mttd = detecter_panne(graph, "AP-STOCK", 3)
-    assert mttd == 27
+@pytest.mark.parametrize("failure_phase", [1, 3, 4, 9])
+def test_default_f3_params_use_params_yaml(graph, failure_phase):
+    log, mttd = detecter_panne(graph, "AP-STOCK", failure_phase)
+    assert 5 < mttd <= 10
     assert log[-1].state == "DOWN"
 
 
