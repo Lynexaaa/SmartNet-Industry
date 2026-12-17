@@ -53,40 +53,125 @@ def _charge_figure(state, statuses):
     ap_ids = list(state["aps"])
     loads = [state["aps"][ap_id]["load"] for ap_id in ap_ids]
     colors = {
-        "normal": "#2ca02c",
-        "attention": "#ff7f0e",
-        "congestion": "#d62728",
+        "normal": "#168a57",
+        "attention": "#c95f00",
+        "congestion": "#c62828",
     }
     figure = go.Figure()
+    status_labels = {
+        "normal": "Normal",
+        "attention": "Attention",
+        "congestion": "Congestion",
+    }
+    for status, label in status_labels.items():
+        figure.add_trace(
+            go.Scatter(
+                x=[None],
+                y=[None],
+                mode="markers",
+                marker=dict(color=colors[status], size=10),
+                name=label,
+                showlegend=True,
+            )
+        )
     figure.add_trace(
         go.Bar(
             x=loads,
             y=ap_ids,
             orientation="h",
             marker_color=[colors[statuses[ap_id]] for ap_id in ap_ids],
-            text=[f"{load:.1%}" for load in loads],
+            text=[
+                f"{load:.1%} · {status_labels[statuses[ap_id]]}"
+                for ap_id, load in zip(ap_ids, loads)
+            ],
             textposition="outside",
-            hovertemplate="%{y}: %{x:.1%}<extra></extra>",
+            textfont=dict(size=12, color="#f7f9fc"),
+            cliponaxis=False,
+            hovertemplate=(
+                "%{y}<br>Charge : %{x:.1%}"
+                "<br><extra></extra>"
+            ),
+            showlegend=False,
         )
     )
-    figure.add_vline(
-        x=thresholds["attention"],
-        line_dash="dash",
-        line_color="#ff7f0e",
-        annotation_text="Attention 60 %",
+    figure.add_vrect(
+        x0=thresholds["attention"],
+        x1=thresholds["congestion"],
+        fillcolor="#c95f00",
+        opacity=0.08,
+        line_width=0,
     )
-    figure.add_vline(
+    figure.add_vrect(
+        x0=thresholds["congestion"],
+        x1=1,
+        fillcolor="#c62828",
+        opacity=0.10,
+        line_width=0,
+    )
+    for threshold, label, color in (
+        (
+            thresholds["attention"],
+            "Attention : 60 %",
+            "#e09a55",
+        ),
+        (
+            thresholds["congestion"],
+            "Congestion : 80 %",
+            "#f27c7c",
+        ),
+    ):
+        figure.add_vline(
+            x=threshold,
+            line_dash="dash",
+            line_width=2,
+            line_color=color,
+        )
+    figure.add_annotation(
+        x=thresholds["attention"],
+        y=1.18,
+        xref="x",
+        yref="paper",
+        text="Attention : 60 %",
+        showarrow=False,
+        bgcolor="rgba(201,95,0,0.35)",
+        bordercolor="#e09a55",
+        borderwidth=1,
+        borderpad=4,
+        font=dict(size=11, color="#f7f9fc"),
+    )
+    figure.add_annotation(
         x=thresholds["congestion"],
-        line_dash="dash",
-        line_color="#d62728",
-        annotation_text="Congestion 80 %",
+        y=1.32,
+        xref="x",
+        yref="paper",
+        text="Congestion : 80 %",
+        showarrow=False,
+        bgcolor="rgba(198,40,40,0.35)",
+        bordercolor="#f27c7c",
+        borderwidth=1,
+        borderpad=4,
+        font=dict(size=11, color="#f7f9fc"),
     )
     figure.update_layout(
         title="Charge des points d'accès",
-        xaxis=dict(range=[0, 1], tickformat=".0%"),
+        xaxis=dict(
+            range=[0, 1],
+            tickformat=".0%",
+            tickvals=[0, 0.2, 0.4, 0.6, 0.8, 1],
+            gridcolor="rgba(200,210,225,0.18)",
+            zeroline=False,
+        ),
         yaxis=dict(autorange="reversed"),
         bargap=0.45,
-        margin=dict(l=20, r=20, t=50, b=20),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#f7f9fc", size=13),
+        legend=dict(
+            orientation="h",
+            y=-0.12,
+            x=0,
+        ),
+        margin=dict(l=20, r=20, t=90, b=55),
     )
     return figure
 
@@ -96,13 +181,13 @@ def _plant_figure(state):
     catalogue = load_catalogue()
     figure = go.Figure()
     type_colors = {
-        "capteur": "#2ca02c",
-        "machine": "#7f7f7f",
-        "agv": "#ff7f0e",
-        "camera": "#d62728",
-        "terminal": "#1f77b4",
-        "server": "#9467bd",
-        "iot_gateway": "#17becf",
+        "capteur": "#45b649",
+        "machine": "#a9b0ba",
+        "agv": "#ff8a38",
+        "camera": "#ef5350",
+        "terminal": "#42a5f5",
+        "server": "#ab7df2",
+        "iot_gateway": "#26c6da",
     }
     type_names = {
         "capteur": "Capteur IoT",
@@ -125,7 +210,8 @@ def _plant_figure(state):
                 hovertemplate="%{text}<br>(%{x} m, %{y} m)<extra></extra>",
                 marker=dict(
                     color=type_colors.get(equipment_type, "#000000"),
-                    size=9,
+                    size=10,
+                    line=dict(color="#f7f9fc", width=0.7),
                 ),
             )
         )
@@ -135,6 +221,7 @@ def _plant_figure(state):
     for ap_id, (x, y) in ap_positions.items():
         status = state["access_point_status"].get(ap_id, "up")
         is_down = str(status).lower() in {"down", "failed", "suspect"}
+        radius = ap_radii[ap_id]
         color = "#808080" if is_down else {
             "AP-PROD": "#1f77b4",
             "AP-STOCK": "#ff7f0e",
@@ -148,10 +235,22 @@ def _plant_figure(state):
                 name=ap_id,
                 text=[ap_id],
                 textposition="bottom center",
-                marker=dict(color=color, size=16, symbol="square"),
+                textfont=dict(size=12, color="#f7f9fc"),
+                marker=dict(
+                    color=color,
+                    size=18,
+                    symbol="square",
+                    line=dict(color="#f7f9fc", width=1.5),
+                ),
+                hovertemplate=(
+                    f"{ap_id}<br>"
+                    f"{'Hors service' if is_down else 'Actif'}"
+                    "<br>Rayon : "
+                    f"{radius} m"
+                    "<extra></extra>"
+                ),
             )
         )
-        radius = ap_radii[ap_id]
         theta = [step * 360 / 100 for step in range(101)]
         figure.add_trace(
             go.Scatter(
@@ -159,18 +258,39 @@ def _plant_figure(state):
                 y=[y + radius * math.sin(math.radians(angle)) for angle in theta],
                 mode="lines",
                 name=f"{ap_id} : {radius} m",
-                line=dict(color=color, width=2, dash="dot"),
+                line=dict(color=color, width=2.5, dash="dot"),
                 hoverinfo="skip",
+                showlegend=False,
             )
         )
 
     figure.update_layout(
         title="Plan de l'usine",
-        xaxis=dict(title="Position X (m)", range=[0, 120]),
-        yaxis=dict(title="Position Y (m)", range=[0, 80], scaleanchor="x"),
+        xaxis=dict(
+            title="Position X (m)",
+            range=[-2, 122],
+            dtick=20,
+            gridcolor="rgba(200,210,225,0.16)",
+            zeroline=False,
+        ),
+        yaxis=dict(
+            title="Position Y (m)",
+            range=[-2, 82],
+            dtick=10,
+            gridcolor="rgba(200,210,225,0.16)",
+            zeroline=False,
+            scaleanchor="x",
+        ),
         height=650,
-        legend=dict(orientation="h"),
-        margin=dict(l=20, r=20, t=50, b=20),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#f7f9fc", size=13),
+        legend=dict(
+            orientation="h",
+            y=-0.16,
+            x=0,
+        ),
+        margin=dict(l=20, r=20, t=60, b=90),
     )
     figure.add_shape(
         type="rect",
