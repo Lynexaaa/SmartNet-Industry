@@ -11,14 +11,6 @@ from loaders import load_catalogue, load_params
 from modules.policy_metrics import score_charge as _shared_score_charge
 
 
-_LOAD_METRICS = {
-    "clients": "client_count",
-    "throughput": "throughput_mbps",
-    "channel_use": "channel_utilisation",
-    "retransmissions": "retransmission_rate",
-}
-
-
 def _number(value: Any, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"{label} must be a non-negative number")
@@ -153,7 +145,9 @@ def clients_deplacables(state: Mapping[str, Any], ap: Any) -> list[str]:
     )
 
 
-def indice_jain(loads) -> float:
+def indice_jain(
+    loads: Mapping[str, Any] | list[Any] | tuple[Any, ...],
+) -> float:
     """Return Jain's fairness index for a non-empty collection of loads."""
     if isinstance(loads, Mapping):
         values = list(loads.values())

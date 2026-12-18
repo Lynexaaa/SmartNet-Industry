@@ -4,6 +4,7 @@ from collections.abc import Mapping
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 from loaders import load_params
 
@@ -173,7 +174,11 @@ def _validate_profile(profile):
             raise ValueError(f"{key} must be positive")
 
 
-def recommander(profile, method="D7", importance_overrides=None):
+def recommander(
+    profile: dict[str, Any],
+    method: str = "D7",
+    importance_overrides: Mapping[str, int] | None = None,
+) -> dict[str, Any]:
     """Return a radio ranking for a profile without changing equipment settings."""
     if not isinstance(profile, dict):
         raise TypeError("profile must be a dictionary")
@@ -344,7 +349,7 @@ def recommander(profile, method="D7", importance_overrides=None):
     }
 
 
-def explain(result):
+def explain(result: Mapping[str, Any]) -> str:
     """Return a French sentence explaining an F2 result."""
     eliminated = result["elimines"]
     if eliminated:

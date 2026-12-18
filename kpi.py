@@ -2,18 +2,16 @@
 
 from copy import deepcopy
 import csv
-import sys
 from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
 
 from decision_engine import Engine
 from loaders import load_params
-from modules import f1_load, f2_tech
+from modules import f1_load
 from modules.f4_priority import simuler_file
 from scripts.pt_export import _coherence
 from simulate import apply_s1, apply_s3, apply_s4, apply_s5, baseline_state
@@ -91,7 +89,7 @@ def _add_row(
     )
 
 
-def _f1_agreement(engine: Engine) -> list[dict[str, str]]:
+def _f1_agreement(engine: Engine) -> dict[str, dict[str, float]]:
     state = apply_s1(baseline_state(seed=SEED))
     engine.run_cycle(state)
     finding = engine.findings["F1"]["result"]
@@ -99,13 +97,7 @@ def _f1_agreement(engine: Engine) -> list[dict[str, str]]:
     after_loads = finding["charges_apres"]
     before = f1_load.indicateurs_charge(before_loads)
     after = f1_load.indicateurs_charge(after_loads)
-    return [
-        {
-            "kind": "max_load",
-            "before": before,
-            "after": after,
-        }
-    ]
+    return {"before": before, "after": after}
 
 
 def _f2_agreement(engine: Engine) -> float:
@@ -139,12 +131,13 @@ def _f3_metrics(engine: Engine) -> tuple[dict[str, Any], dict[str, Any]]:
 
 
 def build_kpi_table() -> list[dict[str, str]]:
+    """Build the KPI rows used by the CSV, chart, and summary."""
     params = load_params()
     engine = Engine()
     packet_measures = _packet_measures()
     rows: list[dict[str, str]] = []
 
-    f1 = _f1_agreement(engine)[0]
+    f1 = _f1_agreement(engine)
     before = f1["before"]
     after = f1["after"]
     max_limit = params["kpi_targets"]["maximum_ap_load_exclusive"]
@@ -263,6 +256,7 @@ def build_kpi_table() -> list[dict[str, str]]:
 
 
 def write_template() -> None:
+    """Write the empty Packet Tracer measurement template."""
     rows = [
         ("S1", "F1 S1 - charge maximale AP", "<"),
         ("S1", "F1 S1 - indice de Jain", "ratio"),
@@ -301,6 +295,7 @@ def write_template() -> None:
 
 
 def write_kpi_csv(rows: list[dict[str, str]]) -> None:
+    """Write the KPI table to results/kpi_table.csv."""
     results = ROOT / "results"
     results.mkdir(parents=True, exist_ok=True)
     path = results / "kpi_table.csv"
@@ -330,6 +325,7 @@ def _target_value(target: str) -> float:
 
 
 def write_dashboard(rows: list[dict[str, str]]) -> None:
+    """Write the target-versus-value KPI dashboard."""
     grouped = {}
     for row in rows:
         function = str(row["kpi"]).split()[0]
@@ -370,6 +366,7 @@ def write_dashboard(rows: list[dict[str, str]]) -> None:
 
 
 def write_summary(rows: list[dict[str, str]]) -> None:
+    """Write the short French KPI summary."""
     lines = []
     for function in ("F1", "F2", "F3", "F4"):
         function_rows = [
@@ -391,6 +388,7 @@ def write_summary(rows: list[dict[str, str]]) -> None:
 
 
 def main() -> None:
+    """Generate every KPI deliverable."""
     write_template()
     rows = build_kpi_table()
     write_kpi_csv(rows)

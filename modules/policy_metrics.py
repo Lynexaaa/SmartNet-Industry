@@ -24,7 +24,7 @@ def _number(value: Any, label: str) -> float:
 
 
 def score_charge(ap: Mapping[str, Any], config: Mapping[str, Any]) -> float:
-    """Return an AP's weighted load score between 0 and 1."""
+    """Return a weighted AP load score from policy configuration."""
     if not isinstance(ap, Mapping):
         raise TypeError("ap must be a mapping")
     weights = config["load_weights"]

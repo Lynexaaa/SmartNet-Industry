@@ -6,6 +6,7 @@ from collections import namedtuple
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from pathlib import Path
+from typing import Any
 
 import networkx as nx
 import simpy
@@ -17,7 +18,7 @@ from modules.policy_metrics import score_charge as _shared_score_charge
 EventLogEntry = namedtuple("EventLogEntry", ("time", "element", "state"))
 
 
-def score_charge(ap):
+def score_charge(ap: Mapping[str, Any]) -> float:
     """Return an AP's weighted load using the shared policy metric."""
     return _shared_score_charge(ap, load_params()["f1"])
 
@@ -42,7 +43,7 @@ class DetectionResult(namedtuple("DetectionResultBase", ("log", "mttd"))):
         return super().__getitem__(key)
 
 
-def construire_graphe(topologie, catalogue):
+def construire_graphe(topologie: Any, catalogue: Any) -> nx.Graph:
     """Build a NetworkX graph with catalogue metadata and initial link state."""
     if isinstance(topologie, (str, Path)):
         with Path(topologie).open(encoding="utf-8") as topology_file:
@@ -203,13 +204,13 @@ def _probe_answered(
 
 
 def detecter_panne(
-    graph,
-    element,
-    t_panne,
-    periode=None,
-    seuil=None,
-    recovery_time=None,
-):
+    graph: nx.Graph,
+    element: Any,
+    t_panne: Any,
+    periode: float | int | None = None,
+    seuil: int | None = None,
+    recovery_time: float | int | None = None,
+) -> DetectionResult:
     """Run a SimPy probe process and report state changes and MTTD."""
     if not isinstance(graph, nx.Graph):
         raise TypeError("graph must be a NetworkX graph")
@@ -280,7 +281,10 @@ def detecter_panne(
     return DetectionResult(event_log, mttd)
 
 
-def analyser_impact(graph, element_en_panne):
+def analyser_impact(
+    graph: nx.Graph,
+    element_en_panne: Any,
+) -> list[dict[str, Any]]:
     """Return equipment that loses its path to SRV-01 after a failure."""
     if not isinstance(graph, nx.Graph):
         raise TypeError("graph must be a NetworkX graph")
@@ -427,7 +431,10 @@ def _detection_time_s(state, params):
     )
 
 
-def proposer_reprise(state, impactes):
+def proposer_reprise(
+    state: Mapping[str, Any],
+    impactes: Sequence[Any],
+) -> dict[str, Any]:
     """Propose safe Wi-Fi reconnections without applying them to state."""
     if not isinstance(state, Mapping) or not isinstance(state.get("aps"), Mapping):
         raise ValueError("state must contain an AP mapping")
