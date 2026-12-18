@@ -1,4 +1,17 @@
-﻿scenario,coherence_pt_python
-S1,non mesure
-S3,non mesure
-S5,non mesure
+﻿kpi,cible,valeur_python,valeur_packet_tracer,atteint,coherence_pt_python
+F1 S1 - charge maximale AP,< 0.80,0.656,non mesuré,oui,non mesure
+F1 S1 - indice de Jain,> 0.90,0.935,non mesuré,oui,non mesure
+F1 S1 - ecart-type charge avant,minimiser,0.233,non mesuré,oui,non mesure
+F1 S1 - ecart-type charge apres,< avant (0.233),0.129,non mesuré,oui,non mesure
+F2 S2 - accord sur 8 profils,100 %,100.0,non mesuré,oui,non mesure
+F3 S3 - MTTD,<= 15 s,10.0,non mesuré,oui,non mesure
+F3 S3 - MTTR,< 60 s,25.0,non mesuré,oui,non mesure
+F3 S3 - pourcentage recupere,100 %,100.0,non mesuré,oui,non mesure
+F3 S3 - pourcentage critiques recuperes en premier,100 %,100.0,non mesuré,oui,non mesure
+F4 S5 - livraison des alarmes,100 %,100.0,non mesuré,oui,non mesure
+F4 S5 - delai P0,<= 100 ms,0.3,non mesuré,oui,non mesure
+F4 S5 - delai P1,<= 100 ms,1.6,non mesuré,oui,non mesure
+F4 S5 - perte P0,0 %,0.0,non mesuré,oui,non mesure
+F4 S5 - perte P1,0 %,0.0,non mesuré,oui,non mesure
+F4 S5 - perte P2,mesurer,0.0,non mesuré,oui,non mesure
+F4 S5 - perte P3,mesurer,68.9,non mesuré,oui,non mesure

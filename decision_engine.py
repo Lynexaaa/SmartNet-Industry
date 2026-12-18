@@ -174,10 +174,22 @@ class Engine:
             for ap_id, status in congestion_status.items()
             if status == "congestion"
         ]
-        f1_result = (
-            f1_load.proposer_reaffectation(self._state)
-            if congested_aps
-            else {"propositions": [], "alerte_technicien": None}
+        f1_result = f1_load.proposer_reaffectation(self._state)
+        loads_before = f1_result.get(
+            "charges_avant",
+            {
+                ap_id: float(metrics["load"])
+                for ap_id, metrics in self._state["aps"].items()
+            },
+        )
+        loads_after = f1_result.get("charges_apres", loads_before)
+        f1_result["charges_avant"] = loads_before
+        f1_result["charges_apres"] = loads_after
+        f1_result["metriques_avant"] = f1_load.indicateurs_charge(
+            loads_before
+        )
+        f1_result["metriques_apres"] = f1_load.indicateurs_charge(
+            loads_after
         )
         f3_result = self._analyze_failures(self._state)
         f4_result = self._analyze_priority(self._state)
@@ -320,9 +332,16 @@ class Engine:
         )
         return recommendations
 
-    def recommander_technologie(self, profil: dict[str, Any]) -> dict[str, Any]:
+    def recommander_technologie(
+        self,
+        profil: dict[str, Any],
+        importance_overrides: Mapping[str, int] | None = None,
+    ) -> dict[str, Any]:
         """Call F2 on demand for a technology profile."""
-        result = f2_tech.recommander(profil)
+        result = f2_tech.recommander(
+            profil,
+            importance_overrides=importance_overrides,
+        )
         result["explication"] = f2_tech.explain(result)
         self.knowledge_base["history"].append(
             {
@@ -333,6 +352,31 @@ class Engine:
             }
         )
         return result
+
+    def simuler_priorites(
+        self,
+        capacity_mbps: float | None = None,
+        p0_cap_percent: float | None = None,
+    ) -> dict[str, Any]:
+        """Run the F4 queue simulation with optional display parameter overrides."""
+        return f4_priority.simuler_file(
+            seed=self.params["catalogue"]["seed"],
+            capacity_mbps=capacity_mbps,
+            p0_cap_percent=p0_cap_percent,
+        )
+
+    def classer_flux(
+        self,
+        flux: Mapping[str, Any],
+        alarmes_actives: Mapping[str, float] | None = None,
+        temps_s: float | None = None,
+    ) -> dict[str, Any]:
+        """Classify a flow through F4 at the requested simulation time."""
+        return f4_priority.classer_flux(
+            flux,
+            alarmes_actives=alarmes_actives,
+            temps_s=float(self.env.now) if temps_s is None else temps_s,
+        )
 
     def run_cycle(self, state: Mapping[str, Any]) -> list[Recommendation]:
         """Advance simulated time by one period and run Monitor-Analyze-Plan."""

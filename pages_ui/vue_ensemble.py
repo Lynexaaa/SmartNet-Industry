@@ -63,17 +63,6 @@ def _charge_figure(state, statuses):
         "attention": "Attention",
         "congestion": "Congestion",
     }
-    for status, label in status_labels.items():
-        figure.add_trace(
-            go.Scatter(
-                x=[None],
-                y=[None],
-                mode="markers",
-                marker=dict(color=colors[status], size=10),
-                name=label,
-                showlegend=True,
-            )
-        )
     figure.add_trace(
         go.Bar(
             x=loads,
@@ -155,23 +144,25 @@ def _charge_figure(state, statuses):
     figure.update_layout(
         title="Charge des points d'accès",
         xaxis=dict(
-            range=[0, 1],
+            range=[0, 1.35],
             tickformat=".0%",
             tickvals=[0, 0.2, 0.4, 0.6, 0.8, 1],
             gridcolor="rgba(200,210,225,0.18)",
             zeroline=False,
         ),
-        yaxis=dict(autorange="reversed"),
+        yaxis=dict(
+            type="category",
+            categoryorder="array",
+            categoryarray=ap_ids,
+            autorange="reversed",
+        ),
         bargap=0.45,
+        height=360,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color="#f7f9fc", size=13),
-        legend=dict(
-            orientation="h",
-            y=-0.12,
-            x=0,
-        ),
-        margin=dict(l=20, r=20, t=90, b=55),
+        showlegend=False,
+        margin=dict(l=20, r=20, t=90, b=30),
     )
     return figure
 
@@ -188,6 +179,8 @@ def _plant_figure(state):
         "terminal": "#42a5f5",
         "server": "#ab7df2",
         "iot_gateway": "#26c6da",
+        "serveur": "#ab7df2",
+        "passerelle": "#26c6da",
     }
     type_names = {
         "capteur": "Capteur IoT",
@@ -197,6 +190,8 @@ def _plant_figure(state):
         "terminal": "Terminal",
         "server": "Serveur",
         "iot_gateway": "Passerelle IoT",
+        "serveur": "Serveur",
+        "passerelle": "Passerelle IoT",
     }
     for equipment_type in catalogue["type"].drop_duplicates():
         rows = catalogue[catalogue["type"] == equipment_type]
@@ -211,7 +206,6 @@ def _plant_figure(state):
                 marker=dict(
                     color=type_colors.get(equipment_type, "#000000"),
                     size=10,
-                    line=dict(color="#f7f9fc", width=0.7),
                 ),
             )
         )
@@ -240,7 +234,6 @@ def _plant_figure(state):
                     color=color,
                     size=18,
                     symbol="square",
-                    line=dict(color="#f7f9fc", width=1.5),
                 ),
                 hovertemplate=(
                     f"{ap_id}<br>"
@@ -338,9 +331,21 @@ def render(state):
     _ensure_cycle(engine, st.session_state["state"])
     state = st.session_state["state"]
     statuses = _ap_statuses(engine, state)
+    status_labels = {
+        "normal": "Normal",
+        "attention": "Attention",
+        "congestion": "Congestion",
+    }
 
     charge_column, map_column = st.columns([1, 2])
     with charge_column:
+        for ap_id, metrics in state["aps"].items():
+            load = metrics["load"]
+            status = statuses[ap_id]
+            st.progress(
+                min(max(float(load), 0.0), 1.0),
+                text=f"{ap_id} · {load:.0%} · {status_labels[status]}",
+            )
         st.plotly_chart(
             _charge_figure(state, statuses),
             use_container_width=True,

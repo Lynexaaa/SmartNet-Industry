@@ -82,6 +82,21 @@ def test_d7_example_ranks_lorawan():
     assert result["filaire_recommande"] is False
 
 
+def test_importance_override_updates_contributions():
+    profile = load_params()["f2"]["reference_profiles"]["sensor"].copy()
+
+    result = recommander(
+        profile,
+        importance_overrides={"portee": 1},
+    )
+
+    assert result["classement"]
+    assert all(
+        item["contributions"]["portee"]["importance"] == 1
+        for item in result["classement"]
+    )
+
+
 def test_sat_recommends_wired_fallback():
     profile = {
         "portee_m": 120,

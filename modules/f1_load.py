@@ -169,6 +169,20 @@ def indice_jain(loads) -> float:
     return total * total / (len(clean) * squares)
 
 
+def indicateurs_charge(loads: Mapping[str, Any]) -> dict[str, float]:
+    """Return summary metrics for a mapping of AP loads."""
+    if not isinstance(loads, Mapping):
+        raise TypeError("loads must be a mapping")
+    values = [_load_value({"load": value}) for value in loads.values()]
+    if not values:
+        raise ValueError("loads must not be empty")
+    return {
+        "max_load": max(values),
+        "standard_deviation": statistics.pstdev(values),
+        "jain_index": indice_jain(values),
+    }
+
+
 def _all_flows(state: Mapping[str, Any]):
     for flows in state.get("flows_per_equipment", {}).values():
         yield from flows
@@ -261,12 +275,17 @@ def proposer_reaffectation(state: Mapping[str, Any]) -> dict[str, Any]:
     params = load_params()
     catalogue = load_catalogue().set_index("id")
     working = deepcopy(state)
+    loads_before = {
+        ap_id: _load_value(metrics)
+        for ap_id, metrics in state["aps"].items()
+    }
     thresholds = params["f1"]["load_thresholds"]
     minimum_rssi = params["f1"]["rssi_min_dbm"]
     target_max_load = thresholds["target_after_transfer"]
     ap_config = params["network"]["wifi"]["access_points"]
     proposals = []
     alert = None
+    escalate_to_f4 = False
 
     while True:
         statuses = detecter_congestion(working)
@@ -330,9 +349,10 @@ def proposer_reaffectation(state: Mapping[str, Any]) -> dict[str, Any]:
 
         if not options:
             alert = (
-                "No legal AP transfer can resolve the current congestion; "
-                "technician review is required."
+                "Aucun transfert autorisé ne résout la congestion actuelle ; "
+                "une intervention du technicien est nécessaire."
             )
+            escalate_to_f4 = True
             break
 
         selected = min(options, key=lambda option: option["variance"])
@@ -370,12 +390,12 @@ def proposer_reaffectation(state: Mapping[str, Any]) -> dict[str, Any]:
                     else None
                 ),
                 "justification": (
-                    f"Variance falls from {before_variance:.3f} to "
-                    f"{selected['variance']:.3f}; load changes from "
-                    f"{selected['source_before']:.2f} to {source_after:.2f} "
-                    f"on {selected['source']} and from "
-                    f"{selected['target_before']:.2f} to {target_after:.2f} "
-                    f"on {selected['target']}."
+                    f"Variance réduite : elle passe de {before_variance:.3f} à "
+                    f"{selected['variance']:.3f} ; la charge de "
+                    f"{selected['source']} passe de "
+                    f"{selected['source_before']:.2f} à {source_after:.2f}, "
+                    f"et celle de {selected['target']} de "
+                    f"{selected['target_before']:.2f} à {target_after:.2f}."
                 ),
             }
         )
@@ -388,5 +408,10 @@ def proposer_reaffectation(state: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "propositions": proposals,
         "alerte_technicien": alert,
-        "escalate_to_F4": alert is not None,
+        "escalate_to_F4": escalate_to_f4,
+        "charges_avant": loads_before,
+        "charges_apres": {
+            ap_id: _load_value(metrics)
+            for ap_id, metrics in working["aps"].items()
+        },
     }

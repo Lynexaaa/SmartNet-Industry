@@ -104,5 +104,12 @@ def test_no_solution_escalates_to_f4():
     assert result["escalate_to_F4"] is True
 
 
+def test_no_congestion_does_not_escalate_to_f4():
+    result = proposer_reaffectation(baseline_state(seed=42))
+
+    assert result["propositions"] == []
+    assert result["escalate_to_F4"] is False
+
+
 def test_jain_index_for_equal_loads():
     assert indice_jain([0.2, 0.2, 0.2]) == pytest.approx(1.0)

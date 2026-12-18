@@ -1,5 +1,6 @@
 """F2 radio technology recommendations."""
 
+from collections.abc import Mapping
 import json
 import math
 from pathlib import Path
@@ -172,20 +173,39 @@ def _validate_profile(profile):
             raise ValueError(f"{key} must be positive")
 
 
-def recommander(profile, method="D7"):
+def recommander(profile, method="D7", importance_overrides=None):
     """Return a radio ranking for a profile without changing equipment settings."""
     if not isinstance(profile, dict):
         raise TypeError("profile must be a dictionary")
     _validate_profile(profile)
     if not isinstance(method, str) or method not in {"D7", "sat"}:
         raise ValueError("method must be D7 or sat")
-
     params = load_params()
+    if importance_overrides is not None:
+        if not isinstance(importance_overrides, Mapping):
+            raise TypeError("importance_overrides must be a mapping")
+        unknown = set(importance_overrides).difference(CRITERIA)
+        if unknown:
+            raise ValueError(
+                f"Unknown importance criteria: {', '.join(sorted(unknown))}"
+            )
+        scale = params["f2"]["rating_scale"]
+        for criterion, value in importance_overrides.items():
+            if type(value) is not int or not (
+                scale["minimum"] <= value <= scale["maximum"]
+            ):
+                raise ValueError(
+                    f"Importance for {criterion} must be an integer from "
+                    f"{scale['minimum']} to {scale['maximum']}"
+                )
+
     with TECHS_PATH.open(encoding="utf-8") as techs_file:
         technologies = json.load(techs_file)
 
     needs = _needs(profile, params)
     weights = _importances(profile, needs, params)
+    if importance_overrides:
+        weights.update(importance_overrides)
     minimum_satisfaction = params["f2"]["elimination"]["minimum_need_satisfaction"]
     criterion_map = {
         "range": "portee",

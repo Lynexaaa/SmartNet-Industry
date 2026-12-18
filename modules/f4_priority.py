@@ -4,6 +4,7 @@ import math
 import random
 from collections import deque
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 from numbers import Real
 from typing import Any
@@ -644,12 +645,19 @@ def _run_discipline(
     return results, alarm_stats
 
 
-def simuler_file(seed: int | None = None, duration_s: float = 2.0) -> dict[str, Any]:
+def simuler_file(
+    seed: int | None = None,
+    duration_s: float = 2.0,
+    capacity_mbps: Real | None = None,
+    p0_cap_percent: Real | None = None,
+) -> dict[str, Any]:
     """Compare FIFO and D9 priority service on the S5 AP uplink.
 
     Args:
         seed: Random seed shared by both disciplines.
         duration_s: Offered-traffic duration before queued packets drain.
+        capacity_mbps: Optional AP uplink capacity override.
+        p0_cap_percent: Optional P0 service cap override.
 
     Returns:
         Per-class metrics and S5 alarm and camera-promotion metadata.
@@ -662,8 +670,33 @@ def simuler_file(seed: int | None = None, duration_s: float = 2.0) -> dict[str, 
     if duration_s <= 0:
         raise ValueError("duration_s must be greater than zero")
 
-    params = load_params()
-    capacity_mbps = float(params["f4"]["ap_uplink_capacity_mbps"])
+    params = deepcopy(load_params())
+    if capacity_mbps is None:
+        capacity_mbps = float(params["f4"]["ap_uplink_capacity_mbps"])
+    elif (
+        isinstance(capacity_mbps, bool)
+        or not isinstance(capacity_mbps, Real)
+        or not math.isfinite(capacity_mbps)
+        or capacity_mbps <= 0
+    ):
+        raise ValueError("capacity_mbps must be a finite positive number")
+    else:
+        capacity_mbps = float(capacity_mbps)
+
+    if p0_cap_percent is None:
+        p0_cap_percent = float(params["f4"]["classes"]["P0"]["cap_percent"])
+    elif (
+        isinstance(p0_cap_percent, bool)
+        or not isinstance(p0_cap_percent, Real)
+        or not math.isfinite(p0_cap_percent)
+        or not 0 < p0_cap_percent <= 100
+    ):
+        raise ValueError("p0_cap_percent must be between 0 and 100")
+    else:
+        p0_cap_percent = float(p0_cap_percent)
+
+    params["f4"]["ap_uplink_capacity_mbps"] = capacity_mbps
+    params["f4"]["classes"]["P0"]["cap_percent"] = p0_cap_percent
     if capacity_mbps <= 0:
         raise ValueError("F4 AP uplink capacity must be positive")
     packets, metadata = _build_s5_workload(seed, duration_s, params)
@@ -681,6 +714,7 @@ def simuler_file(seed: int | None = None, duration_s: float = 2.0) -> dict[str, 
     metadata.update(
         {
             "capacity_mbps": capacity_mbps,
+            "p0_cap_percent": p0_cap_percent,
             "duration_s": duration_s,
             "congested": congested,
             "p3_limit_mbps": (

@@ -41,3 +41,15 @@ def test_s5_promotes_alarm_zone_cameras(s5_results):
 
 def test_same_seed_repeats_results(s5_results):
     assert simuler_file(seed=42) == s5_results
+
+
+def test_s5_accepts_display_parameter_overrides():
+    result = simuler_file(
+        seed=42,
+        capacity_mbps=25,
+        p0_cap_percent=8,
+    )
+
+    assert result["metadata"]["capacity_mbps"] == 25
+    assert result["metadata"]["p0_cap_percent"] == 8
+    assert result["priority"]["P0"]["delivery_rate"] == 1.0
