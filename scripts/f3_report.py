@@ -18,6 +18,9 @@ from simulate import apply_s3, baseline_state
 
 
 RESULTS = ROOT / "results"
+# Failure instant used for MTTD: the same as decision_engine (t_panne=0), so the
+# CSV files, the KPI table and the dashboard always show the same value.
+FAILURE_TIME_S = 0
 S3_CSV_FIELDS = (
     "element",
     "MTTD",
@@ -101,7 +104,7 @@ def _summarize(element, mttd, mttr, impacted, proposals, alert="", recommendatio
 def _run_s3(seed=42):
     params = load_params()
     graph = _new_graph()
-    detection = detecter_panne(graph, "AP-STOCK", 1)
+    detection = detecter_panne(graph, "AP-STOCK", FAILURE_TIME_S)
 
     state = apply_s3(baseline_state(seed=seed))
     state["mttd_s"] = detection.mttd
@@ -179,7 +182,7 @@ def _run_s3(seed=42):
 
 def _run_s4_link(link_id):
     graph = _new_graph()
-    detection = detecter_panne(graph, link_id, 1)
+    detection = detecter_panne(graph, link_id, FAILURE_TIME_S)
     impact = analyser_impact(_new_graph(), link_id)
     impacted_ids = _names(impact)
     no_recovery_proposals = [

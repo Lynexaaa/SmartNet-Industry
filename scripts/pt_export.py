@@ -16,6 +16,7 @@ from modules.f3_failure import (
     construire_graphe,
     proposer_reprise,
 )
+from scripts.f3_report import write_reports as write_f3_reports
 from simulate import (
     _refresh_derived_state,
     apply_s1,
@@ -267,24 +268,15 @@ def write_reports(seed: int = 42) -> dict[str, Path]:
     paths = {}
     for scenario, data in scenarios.items():
         path = results / f"pt_instructions_{scenario}.csv"
-        _write_csv(path, data["rows"])
+        if scenario == "S3":
+            # Single writer: scripts/f3_report.py owns this file (it adds the
+            # clients_apres column) so the two scripts never overwrite each other.
+            write_f3_reports(results, seed)
+        else:
+            _write_csv(path, data["rows"])
         paths[scenario] = path
 
-    kpi_path = results / "kpi_table.csv"
-    kpi_rows = [
-        {
-            "scenario": scenario,
-            "coherence_pt_python": _coherence(scenario),
-        }
-        for scenario in ("S1", "S3", "S5")
-    ]
-    with kpi_path.open("w", newline="", encoding="utf-8-sig") as csv_file:
-        writer = csv.DictWriter(
-            csv_file,
-            fieldnames=("scenario", "coherence_pt_python"),
-        )
-        writer.writeheader()
-        writer.writerows(kpi_rows)
+    # results/kpi_table.csv is written only by kpi.py (it calls _coherence).
     return paths
 
 

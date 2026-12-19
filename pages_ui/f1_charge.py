@@ -35,14 +35,14 @@ def _figure(result, thresholds):
         y=thresholds["congestion"],
         line_dash="dash",
         line_color="#c62828",
-        annotation_text="Congestion 80 %",
+        annotation_text=f"Congestion {thresholds['congestion']:.0%}",
         annotation_position="top left",
     )
     figure.add_hline(
         y=thresholds["target_after_transfer"],
         line_dash="dot",
         line_color="#c95f00",
-        annotation_text="Cible après transfert 70 %",
+        annotation_text=f"Cible après transfert {thresholds['target_after_transfer']:.0%}",
         annotation_position="bottom left",
     )
     figure.update_layout(
@@ -67,6 +67,12 @@ def render(state):
     if engine is None:
         st.info("Le moteur décisionnel n'est pas initialisé.")
         return
+
+    # A widget key cannot be changed after the widget is created in the same
+    # run, so a request made by the "Accepter" button is applied here, before
+    # the selector exists.
+    if "f1_next_scenario" in st.session_state:
+        st.session_state["f1_scenario"] = st.session_state.pop("f1_next_scenario")
 
     scenario = st.selectbox(
         "État à analyser",
@@ -187,7 +193,7 @@ def render(state):
                 )
                 if outcome["applied"]:
                     st.session_state["state"] = outcome["state_after"]
-                    st.session_state["f1_scenario"] = "État courant"
+                    st.session_state["f1_next_scenario"] = "État courant"
                 st.rerun()
             if reject.button("Rejeter", key=f"f1_reject_{index}"):
                 engine.valider(

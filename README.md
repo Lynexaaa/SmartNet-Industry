@@ -52,7 +52,7 @@ python kpi.py
 ```
 
 - `streamlit run app.py` opens the dashboard (overview, F1, F2, F3, F4 and journal pages). Use the scenario selector in the sidebar to switch between the baseline and the scenarios S1 to S5.
-- `python kpi.py` runs the scenarios with seed 42 and writes `results/kpi_table.csv`, `results/kpi_dashboard.png` and `results/kpi_summary.md`.
+- `python kpi.py` runs the scenarios with seed 42 and writes `results/kpi_table.csv` (including the Python/Packet Tracer coherence column), `results/kpi_dashboard.png` and `results/kpi_summary.md`.
 
 Packet Tracer exports and reports:
 
@@ -61,8 +61,8 @@ python scripts/pt_export.py
 python scripts/f3_report.py
 ```
 
-- `scripts/pt_export.py` writes the instructions to apply in Packet Tracer (`results/pt_instructions_S1.csv`, `_S3.csv`, `_S5.csv`) and the KPI table with the Python/Packet Tracer coherence column.
-- `scripts/f3_report.py` writes the F3 results (`results/f3_s3.csv`, `results/f3_s4.csv`).
+- `scripts/pt_export.py` writes the instructions to apply in Packet Tracer (`results/pt_instructions_S1.csv`, `_S3.csv`, `_S5.csv`). It does not write the KPI table: only `kpi.py` does.
+- `scripts/f3_report.py` writes the F3 results (`results/f3_s3.csv`, `results/f3_s4.csv`) and `results/pt_instructions_S3.csv`; the failure instant is the same as in the dashboard, so MTTD is 10 s and MTTR 25 s everywhere.
 
 ## 5. Tests
 
@@ -70,7 +70,7 @@ python scripts/f3_report.py
 python -m pytest -q
 ```
 
-The suite covers the four policies, the engine, the dashboard pages, the KPIs and the Python/Packet Tracer consistency. The three consistency tests are skipped («non mesuré») until the Packet Tracer state files `data/pt_state_after_<scenario>.csv` exist.
+The suite covers the four policies, the engine, the dashboard pages, the KPIs and the Python/Packet Tracer consistency. The Packet Tracer comparison (touched equipment, then clients per AP) is skipped («non mesuré») until the state files `data/pt_state_after_<scenario>.csv` exist; the per-AP count also needs a complete file listing all 22 Wi-Fi clients.
 
 ## 6. Repository structure
 
